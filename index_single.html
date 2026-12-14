@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>뭐 좀 해볼라꼬? by Yang's Picks</title>
+<meta name="claude:search" content="뭐 좀 해볼라꼬? by Yang's Picks — 심심할 때 큰 노란 버튼 하나로 지금 할 일을 추천해 주는 웹 앱 시제품. 시간과 계절에 맞춰 조건을 자동으로 골라 두고, 마음에 안 들면 이유를 골라 세 번까지 다시 추천받는다. 다녀온 일은 스탬프 카드 이미지로 저장·공유하고 기록을 백업할 수 있다. 크림 바탕에 노란 알약 버튼의 포근한 디자인, 랜덤 활동 추천기.">
+<meta name="description" content="심심할 때 버튼 하나, 지금 할 일 추천">
+<meta name="theme-color" content="#f8efe6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fdf2e1,#1f1a14);--ink:light-dark(#2a2320,#f7ecdc);--card:light-dark(#ffffff,#2b241c);--acc:light-dark(#ffb22c,#ffb22c);--accink:#2a2320;--soft:light-dark(#fae5c4,#3a3025);--line:light-dark(#eedcbc,#4a3e30);--sh:light-dark(#e0941a,#b87410);--chip:light-dark(#fff8ec,#2b241c)}
+:root[data-skin=sage]{--accink:#fff;--chip:var(--card);--bg:light-dark(#eef3ec,#1b211d);--ink:light-dark(#26302a,#e9f0ea);--card:light-dark(#ffffff,#252c27);--acc:light-dark(#4f8a6a,#6fae8b);--soft:light-dark(#e0eadf,#303a33);--line:light-dark(#cbd8cb,#435047);--sh:light-dark(#3d6f54,#4d8569)}
+:root[data-skin=sky]{--accink:#fff;--chip:var(--card);--bg:light-dark(#eef3f8,#1a1f26);--ink:light-dark(#232c36,#e8eef5);--card:light-dark(#ffffff,#232a33);--acc:light-dark(#4a82c0,#6ea2dc);--soft:light-dark(#dfe8f2,#2e3743);--line:light-dark(#cdd8e4,#414d5c);--sh:light-dark(#386aa3,#4f7fb5)}
+:root[data-skin=yellow]{--accink:#fff;--chip:var(--card);--bg:light-dark(#ffd23f,#1d1a12);--ink:light-dark(#1d1a12,#fff6d8);--card:light-dark(#fffdf4,#2b261a);--acc:light-dark(#e8452c,#ff7a5c);--soft:light-dark(#fff1b8,#3a3322);--line:light-dark(#1d1a12,#fff6d8);--sh:light-dark(#1d1a12,#fff6d8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Jua,Pretendard,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button,a.btn{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{padding:28px max(16px,env(safe-area-inset-left)) 8px;max-width:760px;margin:auto;position:relative}
+header::before,header::after{content:"";position:absolute;border-radius:50%;z-index:-1;pointer-events:none}
+header::before{width:150px;height:150px;right:-30px;top:10px;background:#c5b4e3;opacity:.5}
+header::after{width:90px;height:90px;right:90px;top:-20px;background:#9cd6b0;opacity:.55}
+body{position:relative;z-index:0}
+header h1{font-size:clamp(40px,9vw,56px)}
+header p{margin:6px 0 0;font-size:17px}
+header .by{margin:2px 0 0;font-size:14px;opacity:.8}
+main{max-width:760px;margin:auto;padding:8px max(16px,env(safe-area-inset-left)) 130px}
+.filters{display:grid;gap:10px;margin:6px 0 16px}
+.row b{display:block;font-size:13px;margin:0 0 4px;opacity:.75}
+.filters .chips{gap:6px}
+.filters .chips button{min-height:40px;padding:5px 12px;font-size:15px}
+.acts a{color:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:8px 18px;border:0;border-radius:999px;background:var(--chip);font-size:16px;box-shadow:inset 0 0 0 1px var(--line)}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.gobar{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:14px max(16px,env(safe-area-inset-left)) calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 40%)}
+#go{display:block;width:100%;max-width:728px;margin:auto;min-height:64px;border:0;border-radius:999px;background:var(--acc);color:var(--accink);font-family:Jua,sans-serif;font-size:28px;box-shadow:0 6px 0 var(--sh);transition:transform .08s}
+#cond{margin:14px 0 0;background:var(--card);border-radius:22px;padding:0 16px}
+#cond summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-height:52px;padding:8px 0;cursor:pointer;list-style:none;font-size:15px}
+#cond summary::-webkit-details-marker{display:none}
+#sum{flex:1 1 220px;display:flex;flex-wrap:wrap;gap:4px}#sum i{font-style:normal;background:var(--soft);border-radius:999px;padding:2px 10px;font-size:13px}
+.chg{background:var(--acc)!important;color:var(--accink)}
+.chg{flex:none;background:var(--soft);border-radius:999px;padding:6px 14px;font-size:14px}
+#cond[open] .chg::after{content:" ▲"}#cond:not([open]) .chg::after{content:" ▼"}
+#auto{margin:0 0 4px;font-size:14px;opacity:.75}#auto:empty{display:none}
+.why{margin:14px 0 0;padding-top:14px;border-top:1px dashed var(--line)}
+.why b{display:block;font-size:15px;margin-bottom:8px}
+.left{font-size:14px;opacity:.75;margin:10px 0 0}
+#res.pop .big{animation:pop .35s ease-out}
+#res.spin .big{opacity:.55}
+@keyframes pop{0%{transform:scale(.92);opacity:.3}70%{transform:scale(1.03)}100%{transform:none;opacity:1}}
+#go:active{transform:translateY(4px);box-shadow:0 2px 0 var(--sh)}
+#res{margin-top:14px;scroll-margin-top:12px;background:var(--card);border:0;border-radius:28px;box-shadow:0 10px 28px -16px rgba(120,80,20,.4);padding:22px;min-height:220px}
+#res .big{font-size:clamp(28px,6vw,40px);margin:4px 0 10px}
+#res .meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+#res .meta span{background:var(--soft);border-radius:8px;padding:2px 10px;font-size:14px}
+#res .tip{margin:0 0 16px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.acts a,.acts button{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border:0;border-radius:999px;background:var(--soft);text-decoration:none;font-size:16px}
+.acts .pri{background:var(--ink);color:var(--card)}
+.empty{opacity:.7;margin:60px 0;text-align:center}
+.none{margin:30px 0;text-align:center}
+#log{margin-top:28px}
+#log h2{font-size:26px}
+#log .count{font-size:15px;margin:4px 0 10px}
+#log ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+#log li{display:flex;justify-content:space-between;gap:10px;background:var(--card);border-radius:16px;padding:8px 12px;font-size:15px}
+#log li span:last-child{opacity:.7;flex:none}
+footer{font-size:13px;opacity:.75;margin-top:28px}
+#skin{margin-top:28px}#skin b{display:block;font-size:14px;margin:14px 0 6px}#skin h2{font-size:22px}
+#skin textarea{width:100%;min-height:110px;font:14px/1.4 ui-monospace,monospace;border:0;border-radius:14px;padding:10px;background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+#bkmsg{font-size:14px;margin:6px 0 0}#bkmsg:empty{display:none}
+#stampbtn{margin-top:10px}
+dialog{border:0;border-radius:24px;padding:16px;background:var(--card);color:var(--ink);max-width:min(420px,94vw);width:100%}
+dialog::backdrop{background:rgba(40,30,20,.55)}
+dialog img{display:block;width:100%;border-radius:14px;margin-bottom:12px}
+dialog p{margin:0 0 10px;font-size:14px;opacity:.8}
+.install{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:var(--card);border-radius:18px;padding:10px 14px;margin:0 0 14px;font-size:14px}.install[hidden]{display:none}.install button{min-height:40px;border:0;border-radius:999px;padding:6px 14px;background:var(--soft)}
+#res:has(.empty){min-height:0;padding:14px 22px}#res .empty{margin:6px 0}
+
+/* ---- 클레이 스킨 (말랑한 3D 느낌) ---- */
+:root[data-skin^=clay]{--bg:light-dark(#f8efe6,#221c18);--ink:light-dark(#3a2e28,#f7ecdc);--card:light-dark(#fffaf4,#2e2621);--soft:light-dark(#f6e4d3,#3a302a);--line:light-dark(#ecdccb,#4a3e35);--chip:light-dark(#fffaf4,#2e2621);--acc:#ffb83a;--sh:#e39a24;--accink:#3a2e28;--pr:light-dark(#ffd98f,#8a6420);--prink:light-dark(#3a2e28,#fff);--hi:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.08));--lo:light-dark(rgba(190,130,90,.14),rgba(0,0,0,.25));--drop:light-dark(rgba(170,110,70,.28),rgba(0,0,0,.5))}
+:root[data-skin=clay-coral]{--acc:#ff8a65;--sh:#e2654a;--accink:#fff;--pr:light-dark(#ffc3ad,#8a3f2b)}
+:root[data-skin^=clay] body{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22760%22%20height%3D%22900%22%20viewBox%3D%220%200%20760%20900%22%3E%3Cg%20transform%3D%22translate%28-20%20300%29%20scale%281.2%29%22%20filter%3D%22drop-shadow%280%206px%206px%20rgba%28190%2C130%2C90%2C.18%29%29%22%3E%3Cpath%20d%3D%22M20%2044a14%2014%200%200%201%204-27%2018%2018%200%200%201%2034-4%2013%2013%200%200%201%2018%2012%2011%2011%200%200%201-2%2019z%22%20fill%3D%22%23fff%22%20opacity%3D%22.9%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28640%20560%29%20scale%28.9%29%22%3E%3Cpath%20d%3D%22M20%2044a14%2014%200%200%201%204-27%2018%2018%200%200%201%2034-4%2013%2013%200%200%201%2018%2012%2011%2011%200%200%201-2%2019z%22%20fill%3D%22%23fff%22%20opacity%3D%22.9%22/%3E%3C/g%3E%3Cpath%20transform%3D%22translate%2840%20250%29%20scale%281.2%29%22%20d%3D%22M0-10C1-3%203-1%2010%200%203%201%201%203%200%2010-1%203-3%201-10%200-3-1-1-3%200-10z%22%20fill%3D%22%23ff9a6b%22/%3E%3Cpath%20transform%3D%22translate%28720%20470%29%20scale%281%29%22%20d%3D%22M0-10C1-3%203-1%2010%200%203%201%201%203%200%2010-1%203-3%201-10%200-3-1-1-3%200-10z%22%20fill%3D%22%23ffb22c%22/%3E%3Cpath%20transform%3D%22translate%28700%20250%29%20scale%280.8%29%22%20d%3D%22M0-10C1-3%203-1%2010%200%203%201%201%203%200%2010-1%203-3%201-10%200-3-1-1-3%200-10z%22%20fill%3D%22%23b7a3e0%22/%3E%3Cpath%20transform%3D%22translate%2830%20720%29%20scale%280.9%29%22%20d%3D%22M0-10C1-3%203-1%2010%200%203%201%201%203%200%2010-1%203-3%201-10%200-3-1-1-3%200-10z%22%20fill%3D%22%237fcfa8%22/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:top 40px center;background-size:min(760px,100%) auto}
+:root[data-skin^=clay] header::before{background:#c9b8ea;opacity:.55;box-shadow:inset -10px -14px 24px rgba(120,90,170,.25),inset 10px 10px 20px rgba(255,255,255,.6)}
+:root[data-skin^=clay] header::after{background:#a8dfc0;opacity:.7;box-shadow:inset -8px -10px 18px rgba(60,140,100,.25),inset 8px 8px 16px rgba(255,255,255,.6)}
+:root[data-skin^=clay] #res,:root[data-skin^=clay] #cond,:root[data-skin^=clay] .install,:root[data-skin^=clay] dialog{border-radius:30px;box-shadow:0 14px 30px -12px var(--drop),inset 0 -8px 14px var(--lo),inset 0 6px 10px var(--hi)}
+:root[data-skin^=clay] #log li{border-radius:18px;box-shadow:0 8px 16px -10px var(--drop),inset 0 -4px 8px var(--lo),inset 0 3px 6px var(--hi)}
+:root[data-skin^=clay] .chips button,:root[data-skin^=clay] .acts a,:root[data-skin^=clay] .acts button,:root[data-skin^=clay] .install button,:root[data-skin^=clay] .chg{background:var(--chip);border:0;box-shadow:0 6px 12px -6px var(--drop),inset 0 -3px 6px var(--lo),inset 0 3px 5px var(--hi)}
+:root[data-skin^=clay] .chips button[aria-pressed=true]{background:var(--pr);color:var(--prink);box-shadow:inset 0 3px 7px var(--lo),inset 0 -2px 4px var(--hi)}
+:root[data-skin^=clay] .acts .pri,:root[data-skin^=clay] .chg{background:var(--acc);color:var(--accink)}
+:root[data-skin^=clay] #go{box-shadow:0 7px 0 var(--sh),0 20px 30px -12px var(--drop),inset 0 -8px 14px rgba(0,0,0,.08),inset 0 6px 10px rgba(255,255,255,.55)}
+:root[data-skin^=clay] #go:active{box-shadow:0 2px 0 var(--sh),inset 0 -4px 8px rgba(0,0,0,.08),inset 0 4px 8px rgba(255,255,255,.5)}
+:root[data-skin^=clay] #sum i{background:#fde1d3;color:#3a2e28;box-shadow:inset 0 -2px 4px rgba(190,130,90,.15),inset 0 2px 3px rgba(255,255,255,.9)}
+:root[data-skin^=clay] #sum i:nth-child(3n+2){background:#d8f0e3}:root[data-skin^=clay] #sum i:nth-child(3n){background:#e6defa}
+:root[data-skin^=clay] #res .meta span{background:#fdeee3;color:#3a2e28}:root[data-skin^=clay] #res .meta span:nth-child(2n){background:#e3f3ea}
+</style>
+<script>document.documentElement.dataset.skin='clay';try{if(localStorage.getItem('nowwhat-skin-v')!=='2'){localStorage.removeItem('nowwhat-skin');localStorage.setItem('nowwhat-skin-v','2')}const k=localStorage.getItem('nowwhat-skin');if(k){if(k==='cream')delete document.documentElement.dataset.skin;else document.documentElement.dataset.skin=k}}catch(e){}</script>
+</head>
+<body>
+
+
+<header>
+  <h1>뭐 좀 해볼라꼬?</h1>
+  <p class="by">by Yang's Picks</p>
+  <p>심심할 때 버튼 하나. 조건은 지금 시간과 계절에 맞춰 알아서 골라 둘게요.</p>
+</header>
+
+<main>
+  <div id="install" class="install" hidden><span id="installmsg">홈 화면에 추가하면 앱처럼 바로 열 수 있어요.</span><button id="installbtn">홈 화면에 추가</button></div>
+  <section id="res" aria-live="polite"><p class="empty">아래 노란 버튼을 누르면 바로 추천해요.</p></section>
+  <details id="cond"><summary><span id="sum"></span><span class="chg">조건 미세조정 ⚙</span></summary>
+  <p id="auto"></p>
+  <section class="filters" aria-label="조건">
+    <div class="row"><b>오늘 날씨</b><div class="chips" data-k="wx"></div></div>
+    <div class="row"><b>시간</b><div class="chips" data-k="time"></div></div>
+    <div class="row"><b>예산</b><div class="chips" data-k="cost"></div></div>
+    <div class="row"><b>누구랑</b><div class="chips" data-k="who"></div></div>
+    <div class="row"><b>이동 수단</b><div class="chips" data-k="move"></div></div>
+    <div class="row"><b>어디서</b><div class="chips" data-k="place"></div></div>
+  </section>
+  </details>
+
+
+  <section id="log"><h2>이번 달 새로 해본 일</h2><p class="count" id="cnt"></p><ul id="list"></ul><div class="acts" id="stampbtn"><button id="mstamp">이번 달 스탬프 카드 만들기</button></div></section>
+  <section id="skin"><h2>설정</h2><b>배경 색</b><div class="chips" id="skins"></div>
+  <b>기록 백업·복원</b><p style="margin:0 0 8px;font-size:14px;opacity:.8">기록은 이 브라우저에만 저장돼요. 폰을 바꾸거나 캐시를 지우기 전에 백업해 두세요.</p>
+  <div class="acts"><button id="bk">백업 만들기</button><button id="bkf">백업 파일 저장</button><button id="rs">붙여넣은 내용으로 복원</button><label class="btn" style="display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:999px;background:var(--soft);cursor:pointer">파일로 복원<input type="file" id="rsf" accept=".json,application/json" hidden></label></div>
+  <textarea id="bkt" placeholder="백업 내용이 여기에 나와요. 복원할 때는 백업해 둔 내용을 여기에 붙여 넣으세요." aria-label="백업 내용"></textarea>
+  <p id="bkmsg" aria-live="polite"></p></section>
+  <dialog id="dlg"><img id="stampimg" alt="오늘의 미션 완료 카드"><p id="dlgmsg">이미지를 길게 눌러 저장하거나 공유하세요.</p><div class="acts"><button class="pri" id="shr">공유하기</button><button id="dl">이미지 저장</button><button id="cls">닫기</button></div></dialog>
+  <footer>시제품입니다. 날씨는 직접 고르는 방식이며(정식 앱에서는 내 위치 날씨를 자동 반영), 활동 173가지는 직접 만든 예시입니다. 이동 수단은 활동별 거리·짐 속성으로 거르고, 장소 찾기는 네이버·카카오 지도 검색으로 연결됩니다.</footer>
+</main>
+<div class="gobar"><button id="go">해볼라꼬?</button></div>
+
+
+<script type="application/json" id="yp-acts">[{"id":"act_001","title":"동네 카페에서 1시간 책 읽기","tip":"읽다 만 책 한 권만 챙겨 가세요. 창가 자리를 고르면 1시간이 금방 가요.","category":"맛집·카페","duration":"1h","budget":2,"companion":["solo","pair"],"locationType":"in","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"카페"},{"id":"act_002","title":"헬스장 1일권 끊고 땀 빼기","tip":"처음 가는 헬스장도 1일권이면 부담 없어요. 러닝머신 20분 + 스트레칭.","category":"운동","duration":"1h","budget":2,"companion":["solo","pair"],"locationType":"in","distanceLevel":1,"prepLevel":1,"coolOff":false,"actionType":"map","searchKeyword":"헬스장 일일권"},{"id":"act_003","title":"동네 한 바퀴 사진 산책","tip":"오늘의 주제를 하나 정하고(빨간색, 간판, 고양이) 사진 10장 찍기.","category":"자연·산책","duration":"1h","budget":0,"companion":["solo","pair","kids"],"locationType":"out","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"공원"},{"id":"act_004","title":"코인노래방 1시간","tip":"혼자 가도 아무도 신경 안 써요. 최근 즐겨 듣는 노래 5곡 도전.","category":"놀이·체험","duration":"1h","budget":2,"companion":["solo","pair"],"locationType":"in","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"코인노래방"},{"id":"act_005","title":"도서관에서 안 읽던 분야 한 권","tip":"평소 안 가던 서가 한 칸에서 제목만 보고 골라 보세요.","category":"문화·배움","duration":"3h","budget":0,"companion":["solo","pair","kids"],"locationType":"in","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"도서관"},{"id":"act_006","title":"동네 빵집 투어","tip":"반경 1km 빵집 두 곳에서 하나씩 사서 비교 시식.","category":"맛집·카페","duration":"1h","budget":2,"companion":["solo","pair","kids"],"locationType":"out","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"빵집"},{"id":"act_007","title":"방탈출 카페 도전","tip":"2인 테마부터. 실패해도 웃긴 추억이 남아요.","category":"맛집·카페","duration":"3h","budget":9,"companion":["pair"],"locationType":"in","distanceLevel":2,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"방탈출 카페"},{"id":"act_008","title":"볼링 3게임","tip":"점수 내기로 하면 3게임이 훅 지나가요.","category":"운동","duration":"3h","budget":9,"companion":["pair","kids"],"locationType":"in","distanceLevel":2,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"볼링장"},{"id":"act_009","title":"한강·하천 따라 자전거","tip":"공공자전거 1시간권이면 충분해요.","category":"운동","duration":"3h","budget":2,"companion":["solo","pair"],"locationType":"out","distanceLevel":2,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"따릉이 대여소"},{"id":"act_010","title":"가까운 산 둘레길 걷기","tip":"정상 말고 둘레길로. 물 한 병과 간식만.","category":"자연·산책","duration":"half","budget":0,"companion":["solo","pair","kids"],"locationType":"out","distanceLevel":2,"prepLevel":1,"coolOff":false,"actionType":"map","searchKeyword":"둘레길"},{"id":"act_011","title":"미술관·갤러리 무료 전시","tip":"무료 전시를 하는 갤러리가 생각보다 많아요.","category":"문화·배움","duration":"3h","budget":0,"companion":["solo","pair","kids"],"locationType":"in","distanceLevel":2,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"무료 전시"},{"id":"act_012","title":"보드게임 카페","tip":"처음 해보는 게임 하나는 꼭 골라 보세요.","category":"맛집·카페","duration":"3h","budget":9,"companion":["pair","kids"],"locationType":"in","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"보드게임 카페"},{"id":"act_013","title":"시장 구경 + 길거리 음식","tip":"시장 한 바퀴, 한 가지 음식만 사 먹기 규칙.","category":"맛집·카페","duration":"3h","budget":2,"companion":["solo","pair","kids"],"locationType":"out","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"전통시장"},{"id":"act_014","title":"원데이 클래스 체험","tip":"도자기·향수·베이킹. 당일 예약 되는 곳이 꽤 있어요.","category":"놀이·체험","duration":"3h","budget":9,"companion":["solo","pair"],"locationType":"in","distanceLevel":2,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"원데이 클래스"},{"id":"act_015","title":"사우나·찜질방","tip":"식혜 한 잔까지가 코스입니다.","category":"휴식","duration":"3h","budget":2,"companion":["solo","pair","kids"],"locationType":"in","distanceLevel":1,"prepLevel":1,"coolOff":false,"actionType":"map","searchKeyword":"찜질방"},{"id":"act_016","title":"실내 클라이밍 체험","tip":"체험권이면 장비 대여 포함인 곳이 많아요.","category":"운동","duration":"3h","budget":9,"companion":["solo","pair"],"locationType":"in","distanceLevel":2,"prepLevel":1,"coolOff":false,"actionType":"map","searchKeyword":"실내 클라이밍"},{"id":"act_017","title":"동네 맛집 혼밥 도전","tip":"평소 줄 서서 못 간 곳, 지금이 기회예요.","category":"맛집·카페","duration":"1h","budget":2,"companion":["solo"],"locationType":"in","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"맛집"},{"id":"act_018","title":"서점에서 30분 서서 읽기","tip":"신간 코너에서 첫 장만 다섯 권 읽어 보기.","category":"문화·배움","duration":"1h","budget":0,"companion":["solo","pair"],"locationType":"in","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"서점"},{"id":"act_019","title":"배드민턴 치기","tip":"공원 공터면 충분해요. 셔틀콕만 챙기세요.","category":"운동","duration":"1h","budget":0,"companion":["pair","kids"],"locationType":"out","distanceLevel":1,"prepLevel":1,"coolOff":false,"actionType":"map","searchKeyword":"배드민턴장"},{"id":"act_020","title":"수영장 자유수영","tip":"자유수영 시간표만 확인하고 출발.","category":"운동","duration":"3h","budget":2,"companion":["solo","pair","kids"],"locationType":"in","distanceLevel":1,"prepLevel":1,"coolOff":false,"actionType":"map","searchKeyword":"수영장 자유수영"},{"id":"act_021","title":"영화관 조조·심야 한 편","tip":"평점 상관없이 지금 시간에 맞는 걸로.","category":"문화·배움","duration":"3h","budget":9,"companion":["solo","pair"],"locationType":"in","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"영화관"},{"id":"act_022","title":"아이와 키즈카페","tip":"아이 체력 소진 + 부모는 커피 한 잔.","category":"아이","duration":"3h","budget":9,"companion":["kids"],"locationType":"in","distanceLevel":1,"prepLevel":1,"coolOff":false,"actionType":"map","searchKeyword":"키즈카페"},{"id":"act_023","title":"놀이터 투어 3곳","tip":"동네 놀이터 세 곳 돌며 제일 좋은 곳 뽑기.","category":"아이","duration":"1h","budget":0,"companion":["kids"],"locationType":"out","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"놀이터"},{"id":"act_024","title":"과학관·박물관","tip":"아이와 가면 체험관부터 도세요.","category":"문화·배움","duration":"half","budget":2,"companion":["pair","kids"],"locationType":"in","distanceLevel":2,"prepLevel":1,"coolOff":false,"actionType":"map","searchKeyword":"과학관"},{"id":"act_025","title":"동물원·식물원 산책","tip":"계절 꽃이 있는지 먼저 확인해 보세요.","category":"자연·산책","duration":"half","budget":2,"companion":["pair","kids"],"locationType":"out","distanceLevel":2,"prepLevel":1,"coolOff":false,"actionType":"map","searchKeyword":"식물원"},{"id":"act_026","title":"드라이브 + 전망 좋은 카페","tip":"왕복 1시간 이내 전망 카페로.","category":"자연·산책","duration":"half","budget":9,"companion":["pair"],"locationType":"out","distanceLevel":3,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"전망 좋은 카페"},{"id":"act_027","title":"근교 당일치기 기차 여행","tip":"가까운 역으로 가는 표 한 장, 점심은 현지에서.","category":"자연·산책","duration":"half","budget":9,"companion":["solo","pair"],"locationType":"out","distanceLevel":2,"prepLevel":1,"coolOff":false,"actionType":"map","searchKeyword":"기차역"},{"id":"act_028","title":"피크닉 도시락","tip":"김밥 한 줄 사서 공원 벤치로.","category":"자연·산책","duration":"3h","budget":2,"companion":["solo","pair","kids"],"locationType":"out","distanceLevel":1,"prepLevel":1,"coolOff":false,"actionType":"map","searchKeyword":"공원"},{"id":"act_029","title":"캠핑장 당일 피크닉","tip":"당일 이용되는 캠핑장이나 피크닉장을 찾아보세요.","category":"자연·산책","duration":"half","budget":9,"companion":["pair","kids"],"locationType":"out","distanceLevel":3,"prepLevel":2,"coolOff":false,"actionType":"map","searchKeyword":"피크닉장"},{"id":"act_030","title":"다이소 3천 원 챌린지","tip":"3천 원으로 집에 필요한 것 하나 사 오기.","category":"놀이·체험","duration":"1h","budget":2,"companion":["solo","pair","kids"],"locationType":"in","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"다이소"},{"id":"act_031","title":"요가·필라테스 1회 체험","tip":"첫 수업 체험가로 받는 곳이 많아요.","category":"운동","duration":"1h","budget":2,"companion":["solo"],"locationType":"in","distanceLevel":1,"prepLevel":1,"coolOff":false,"actionType":"map","searchKeyword":"요가 체험"},{"id":"act_032","title":"탁구장 1시간","tip":"공 하나로 땀이 쫙.","category":"운동","duration":"1h","budget":2,"companion":["pair","kids"],"locationType":"in","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"탁구장"},{"id":"act_033","title":"스크린골프·야구","tip":"초보도 스크린야구는 바로 재밌어요.","category":"놀이·체험","duration":"1h","budget":9,"companion":["pair"],"locationType":"in","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"스크린야구"},{"id":"act_034","title":"만화카페에서 정주행","tip":"완결 만화 1권부터 시작해 보세요.","category":"맛집·카페","duration":"3h","budget":2,"companion":["solo","pair"],"locationType":"in","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"만화카페"},{"id":"act_035","title":"오락실 1만 원 쓰기","tip":"펌프·리듬게임 하나 끝까지 깨기.","category":"놀이·체험","duration":"1h","budget":2,"companion":["pair","kids"],"locationType":"in","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"오락실"},{"id":"act_036","title":"산책하며 쓰레기 줍기","tip":"봉투 하나 들고 공원 한 바퀴. 기분이 좋아져요.","category":"자연·산책","duration":"1h","budget":0,"companion":["solo","pair","kids"],"locationType":"out","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"공원"},{"id":"act_037","title":"동네 공원 러닝 3km","tip":"속도보다 쉬지 않고 끝까지.","category":"운동","duration":"1h","budget":0,"companion":["solo"],"locationType":"out","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"러닝 코스"},{"id":"act_038","title":"처음 가보는 동네 걷기","tip":"버스로 세 정거장 간 뒤 걸어서 돌아오기.","category":"자연·산책","duration":"3h","budget":0,"companion":["solo","pair"],"locationType":"out","distanceLevel":2,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"버스정류장"},{"id":"act_039","title":"꽃집에서 한 송이 사기","tip":"집 책상 위에 꽂아 두면 일주일이 달라져요.","category":"정리·생활","duration":"1h","budget":2,"companion":["solo","pair","kids"],"locationType":"in","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"꽃집"},{"id":"act_040","title":"네일·헤어 셀프 리프레시","tip":"예약 없이 되는 곳으로.","category":"정리·생활","duration":"1h","budget":9,"companion":["solo"],"locationType":"in","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"미용실"},{"id":"act_041","title":"낚시 카페 체험","tip":"실내 낚시터도 의외로 재밌어요.","category":"맛집·카페","duration":"3h","budget":9,"companion":["pair","kids"],"locationType":"in","distanceLevel":2,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"실내 낚시카페"},{"id":"act_042","title":"트램펄린 파크","tip":"30분이면 하루 운동량 끝.","category":"운동","duration":"1h","budget":9,"companion":["pair","kids"],"locationType":"in","distanceLevel":2,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"트램펄린 파크"},{"id":"act_043","title":"아이와 도서관 그림책 10권","tip":"아이가 고른 책 10권 함께 읽기.","category":"아이","duration":"3h","budget":0,"companion":["kids"],"locationType":"in","distanceLevel":1,"prepLevel":1,"coolOff":false,"actionType":"map","searchKeyword":"어린이도서관"},{"id":"act_044","title":"문구점에서 일기장 사기","tip":"오늘부터 한 줄 일기 시작.","category":"정리·생활","duration":"1h","budget":2,"companion":["solo","kids"],"locationType":"in","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"문구점"},{"id":"act_045","title":"절·성당 조용히 산책","tip":"조용한 곳에서 30분 멍 때리기.","category":"자연·산책","duration":"1h","budget":0,"companion":["solo"],"locationType":"out","distanceLevel":2,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"사찰"},{"id":"act_046","title":"야경 명소 산책","tip":"해 질 무렵 출발해 야경까지.","category":"자연·산책","duration":"3h","budget":0,"companion":["pair"],"locationType":"out","distanceLevel":2,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"야경 명소"},{"id":"act_047","title":"동네 맛집 포장 + 집 영화","tip":"포장해 와서 집에서 영화 한 편.","category":"맛집·카페","duration":"3h","budget":9,"companion":["solo","pair","kids"],"locationType":"in","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"포장 맛집"},{"id":"act_048","title":"VR 체험장","tip":"짧고 강렬하게 놀기 좋아요.","category":"놀이·체험","duration":"1h","budget":9,"companion":["pair","kids"],"locationType":"in","distanceLevel":2,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"VR 체험"},{"id":"act_049","title":"롤러·아이스 스케이트","tip":"넘어져도 웃긴 날.","category":"운동","duration":"3h","budget":9,"companion":["pair","kids"],"locationType":"in","distanceLevel":2,"prepLevel":1,"coolOff":false,"actionType":"map","searchKeyword":"스케이트장"},{"id":"act_050","title":"전통 찻집에서 차 한 잔","tip":"휴대폰 넣어 두고 30분.","category":"맛집·카페","duration":"1h","budget":2,"companion":["solo","pair"],"locationType":"in","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"전통찻집"},{"id":"act_051","title":"중고서점 보물찾기","tip":"1권에 몇천 원, 옛날 책 고르는 재미.","category":"문화·배움","duration":"1h","budget":2,"companion":["solo"],"locationType":"in","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"중고서점"},{"id":"act_052","title":"플리마켓 구경","tip":"주말 플리마켓 일정이 있는지 찾아보세요.","category":"놀이·체험","duration":"3h","budget":2,"companion":["solo","pair","kids"],"locationType":"out","distanceLevel":2,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"플리마켓"},{"id":"act_053","title":"동네 테니스 벽치기","tip":"라켓만 있으면 혼자서도 가능.","category":"운동","duration":"1h","budget":0,"companion":["solo"],"locationType":"out","distanceLevel":1,"prepLevel":1,"coolOff":false,"actionType":"map","searchKeyword":"테니스장"},{"id":"act_054","title":"드로잉 카페","tip":"그림 실력 상관없이 완성작 하나.","category":"맛집·카페","duration":"3h","budget":9,"companion":["solo","pair","kids"],"locationType":"in","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"드로잉 카페"},{"id":"act_055","title":"반려동물 카페","tip":"동물과 30분이면 힐링 끝.","category":"맛집·카페","duration":"1h","budget":9,"companion":["pair","kids"],"locationType":"in","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"동물카페"},{"id":"act_056","title":"자연휴양림 숲길","tip":"당일 입장되는 휴양림 숲길로.","category":"자연·산책","duration":"half","budget":2,"companion":["solo","pair","kids"],"locationType":"out","distanceLevel":3,"prepLevel":1,"coolOff":false,"actionType":"map","searchKeyword":"자연휴양림"},{"id":"act_057","title":"수목원 사진 찍기","tip":"계절마다 다른 색을 담아 보세요.","category":"자연·산책","duration":"half","budget":2,"companion":["pair","kids"],"locationType":"out","distanceLevel":2,"prepLevel":1,"coolOff":false,"actionType":"map","searchKeyword":"수목원"},{"id":"act_058","title":"코인빨래방 + 카페 독서","tip":"빨래 돌리는 40분 동안 옆 카페에서 독서.","category":"맛집·카페","duration":"1h","budget":2,"companion":["solo"],"locationType":"in","distanceLevel":1,"prepLevel":1,"coolOff":false,"actionType":"map","searchKeyword":"코인빨래방"},{"id":"act_059","title":"동네 목욕탕","tip":"오랜만에 동네 목욕탕 한 번.","category":"휴식","duration":"1h","budget":2,"companion":["solo","kids"],"locationType":"in","distanceLevel":1,"prepLevel":1,"coolOff":false,"actionType":"map","searchKeyword":"목욕탕"},{"id":"act_060","title":"퇴근길 한 정거장 먼저 내려 걷기","tip":"한 정거장만 걸어도 머리가 맑아져요.","category":"자연·산책","duration":"30m","budget":0,"companion":["solo","pair"],"locationType":"out","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"산책로"},{"id":"act_061","title":"편의점 신상 하나 맛보기","tip":"이번 주 신상 하나 골라 솔직 평가.","category":"맛집·카페","duration":"30m","budget":2,"companion":["solo","pair","kids"],"locationType":"in","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"편의점"},{"id":"act_062","title":"동네 공원 벤치에서 음악 한 앨범","tip":"이어폰 끼고 한 앨범만 끝까지.","category":"자연·산책","duration":"30m","budget":0,"companion":["solo"],"locationType":"out","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"공원"},{"id":"act_063","title":"카페 테이크아웃 + 동네 한 바퀴","tip":"따뜻한 음료 들고 골목 산책.","category":"맛집·카페","duration":"30m","budget":2,"companion":["solo","pair"],"locationType":"out","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"카페"},{"id":"act_064","title":"코인노래방 3곡","tip":"딱 3곡만 부르고 나오기.","category":"놀이·체험","duration":"30m","budget":2,"companion":["solo","pair"],"locationType":"in","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"코인노래방"},{"id":"act_065","title":"학교·회사 근처 안 가본 골목","tip":"늘 지나치던 골목 하나 들어가 보기.","category":"자연·산책","duration":"30m","budget":0,"companion":["solo"],"locationType":"out","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"골목 산책"},{"id":"act_066","title":"한적한 바닷가·호숫가","tip":"가까운 물가에서 30분 바라보기.","category":"자연·산책","duration":"half","budget":0,"companion":["solo","pair","kids"],"locationType":"out","distanceLevel":3,"prepLevel":0,"coolOff":true,"actionType":"map","searchKeyword":"호수공원"},{"id":"act_067","title":"아이와 아쿠아리움","tip":"큰 수조 앞에서 물고기 이름 세 개만 외워 오기.","category":"아이","duration":"half","budget":9,"companion":["pair","kids"],"locationType":"in","distanceLevel":2,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"아쿠아리움"},{"id":"act_068","title":"어린이 박물관","tip":"무료인 곳이 많아요. 체험 시간표를 먼저 확인하세요.","category":"아이","duration":"3h","budget":0,"companion":["kids"],"locationType":"in","distanceLevel":2,"prepLevel":1,"coolOff":false,"actionType":"map","searchKeyword":"어린이박물관"},{"id":"act_069","title":"바닥분수·물놀이터","tip":"갈아입을 옷과 수건만 챙기면 끝.","category":"아이","duration":"1h","budget":0,"companion":["kids"],"locationType":"out","distanceLevel":1,"prepLevel":1,"coolOff":true,"actionType":"map","searchKeyword":"물놀이터"},{"id":"act_070","title":"계곡 물놀이","tip":"발만 담가도 시원해요. 물이 얕은 곳으로.","category":"자연·산책","duration":"half","budget":0,"companion":["pair","kids"],"locationType":"out","distanceLevel":3,"prepLevel":2,"coolOff":true,"actionType":"map","searchKeyword":"계곡"},{"id":"act_071","title":"딸기·감자 농장 체험","tip":"계절 수확 체험은 아이들이 제일 좋아해요.","category":"놀이·체험","duration":"half","budget":9,"companion":["pair","kids"],"locationType":"out","distanceLevel":3,"prepLevel":1,"coolOff":false,"actionType":"map","searchKeyword":"농장 체험"},{"id":"act_072","title":"킥보드·자전거 들고 공원","tip":"넓은 광장이 있는 공원으로 가세요.","category":"운동","duration":"1h","budget":0,"companion":["kids"],"locationType":"out","distanceLevel":1,"prepLevel":1,"coolOff":false,"actionType":"map","searchKeyword":"공원 광장"},{"id":"act_073","title":"모래 놀이터에서 성 쌓기","tip":"모래 놀이 도구 하나면 1시간이 금방 가요.","category":"아이","duration":"1h","budget":0,"companion":["kids"],"locationType":"out","distanceLevel":1,"prepLevel":1,"coolOff":false,"actionType":"map","searchKeyword":"모래 놀이터"},{"id":"act_074","title":"생태공원 곤충·새 찾기","tip":"찾은 것 다섯 가지를 사진으로 남겨 보세요.","category":"자연·산책","duration":"1h","budget":0,"companion":["kids"],"locationType":"out","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"생태공원"},{"id":"act_075","title":"어린이 인형극·공연","tip":"짧은 공연이라 아이 집중 시간에 딱 맞아요.","category":"아이","duration":"3h","budget":9,"companion":["kids"],"locationType":"in","distanceLevel":2,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"어린이 공연"},{"id":"act_076","title":"키즈 쿠킹 클래스","tip":"아이가 만든 걸 저녁 반찬으로.","category":"아이","duration":"3h","budget":9,"companion":["kids"],"locationType":"in","distanceLevel":2,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"키즈 쿠킹클래스"},{"id":"act_077","title":"공공 실내 놀이터","tip":"무료나 저렴한 구립 실내 놀이터가 늘고 있어요.","category":"아이","duration":"3h","budget":0,"companion":["kids"],"locationType":"in","distanceLevel":1,"prepLevel":1,"coolOff":false,"actionType":"map","searchKeyword":"공공 실내놀이터"},{"id":"act_078","title":"어린이 안전체험관","tip":"지진·화재 체험을 놀이처럼. 무료인 곳이 많아요.","category":"아이","duration":"3h","budget":0,"companion":["kids"],"locationType":"in","distanceLevel":2,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"안전체험관"},{"id":"act_079","title":"아이와 마트 장보기 미션","tip":"목록 3개를 아이가 직접 찾아 담기.","category":"아이","duration":"1h","budget":2,"companion":["kids"],"locationType":"in","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"마트"},{"id":"act_080","title":"공원에서 비눗방울 놀이","tip":"제일 큰 비눗방울 만들기 시합.","category":"아이","duration":"30m","budget":0,"companion":["kids"],"locationType":"out","distanceLevel":1,"prepLevel":1,"coolOff":false,"actionType":"map","searchKeyword":"공원"},{"id":"act_081","title":"솔방울·낙엽 줍기 산책","tip":"주운 걸로 집에 와서 작품 하나 만들기.","category":"아이","duration":"30m","budget":0,"companion":["kids"],"locationType":"out","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"공원"},{"id":"act_082","title":"눈썰매장","tip":"겨울에만 열리니 운영 기간부터 확인하세요.","category":"놀이·체험","duration":"half","budget":9,"companion":["pair","kids"],"locationType":"out","distanceLevel":2,"prepLevel":1,"coolOff":false,"actionType":"map","searchKeyword":"눈썰매장"},{"id":"act_083","title":"아이와 버스 끝까지 타 보기","tip":"처음 타는 노선 종점까지 갔다 오기. 창밖 구경이 놀이예요.","category":"아이","duration":"3h","budget":2,"companion":["kids"],"locationType":"out","distanceLevel":2,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"버스정류장"},{"id":"act_084","title":"블록·레고 카페","tip":"아이가 만든 작품 사진 찍어 두기.","category":"아이","duration":"3h","budget":9,"companion":["kids"],"locationType":"in","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"블록 카페"},{"id":"act_085","title":"어린이 직업체험관","tip":"아이가 해보고 싶은 직업 세 개만 골라 가세요.","category":"아이","duration":"half","budget":9,"companion":["kids"],"locationType":"in","distanceLevel":2,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"직업체험관"},{"id":"act_086","title":"문방구 군것질 하나","tip":"추억의 과자 하나씩 골라 먹기.","category":"정리·생활","duration":"30m","budget":2,"companion":["kids"],"locationType":"in","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"문구점"},{"id":"act_087","title":"공원 운동기구·철봉 매달리기","tip":"철봉 30초 매달리기부터. 의외로 힘들어요.","category":"운동","duration":"30m","budget":0,"companion":["solo","pair"],"locationType":"out","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"공원 운동기구"},{"id":"act_088","title":"무인 사진관에서 한 장","tip":"소품 하나 골라 오늘 기념사진.","category":"놀이·체험","duration":"30m","budget":2,"companion":["solo","pair","kids"],"locationType":"in","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"무인 사진관"},{"id":"act_089","title":"인형뽑기 1천 원 도전","tip":"딱 1천 원만. 뽑으면 오늘 운 좋은 날.","category":"놀이·체험","duration":"30m","budget":2,"companion":["solo","pair","kids"],"locationType":"in","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"인형뽑기"},{"id":"act_090","title":"붕어빵·호떡 사 먹기","tip":"겨울 간식은 걸으면서 먹어야 제맛.","category":"맛집·카페","duration":"30m","budget":2,"companion":["solo","pair","kids"],"locationType":"out","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"붕어빵"},{"id":"act_091","title":"평소와 다른 길로 집에 가기","tip":"한 블록만 돌아가도 새로운 가게가 보여요.","category":"자연·산책","duration":"30m","budget":0,"companion":["solo"],"locationType":"out","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"산책로"},{"id":"act_092","title":"맨발 황톳길 걷기","tip":"신발 벗고 20분. 발이 시원해져요.","category":"자연·산책","duration":"1h","budget":0,"companion":["solo","pair","kids"],"locationType":"out","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"맨발 황톳길"},{"id":"act_093","title":"전망대에서 노을 보기","tip":"해 지는 시간 30분 전에 도착하세요.","category":"자연·산책","duration":"1h","budget":0,"companion":["solo","pair"],"locationType":"out","distanceLevel":2,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"전망대"},{"id":"act_094","title":"아이스크림 할인점 한 바퀴","tip":"안 먹어 본 맛 하나 고르기.","category":"맛집·카페","duration":"30m","budget":2,"companion":["solo","pair","kids"],"locationType":"in","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"아이스크림 할인점"},{"id":"act_095","title":"카페에서 한 줄 일기 + 할 일 정리","tip":"오늘 한 일 세 줄, 내일 할 일 세 줄.","category":"맛집·카페","duration":"30m","budget":2,"companion":["solo"],"locationType":"in","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"카페"},{"id":"act_096","title":"스터디카페 1시간 배우기","tip":"미뤄 둔 자격증 강의 한 강만.","category":"맛집·카페","duration":"1h","budget":2,"companion":["solo"],"locationType":"in","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"스터디카페"},{"id":"act_097","title":"헌혈의집 가기","tip":"신분증만 챙기세요. 끝나면 기념품도 받아요.","category":"정리·생활","duration":"1h","budget":0,"companion":["solo"],"locationType":"in","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"헌혈의집"},{"id":"act_098","title":"배팅센터에서 50구","tip":"스트레스 풀기엔 이만한 게 없어요.","category":"운동","duration":"1h","budget":2,"companion":["solo","pair"],"locationType":"in","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"배팅센터"},{"id":"act_099","title":"당구 한 게임","tip":"못 쳐도 재밌는 4구부터.","category":"운동","duration":"1h","budget":2,"companion":["pair"],"locationType":"in","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"당구장"},{"id":"act_100","title":"실내 양궁·사격 카페","tip":"과녁 맞히는 맛에 시간 가는 줄 몰라요.","category":"운동","duration":"1h","budget":9,"companion":["pair"],"locationType":"in","distanceLevel":2,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"양궁 카페"},{"id":"act_101","title":"공방에서 키링 만들기","tip":"1시간이면 나만의 키링 완성.","category":"놀이·체험","duration":"1h","budget":9,"companion":["solo","pair","kids"],"locationType":"in","distanceLevel":2,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"키링 공방"},{"id":"act_102","title":"박람회·전시회 구경","tip":"이번 주 열리는 박람회를 찾아보세요. 무료 입장도 많아요.","category":"문화·배움","duration":"half","budget":2,"companion":["solo","pair"],"locationType":"in","distanceLevel":2,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"박람회"},{"id":"act_103","title":"대학 캠퍼스 산책","tip":"넓고 조용하고, 학식도 먹어 볼 수 있어요.","category":"자연·산책","duration":"1h","budget":0,"companion":["solo","pair","kids"],"locationType":"out","distanceLevel":2,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"대학교 캠퍼스"},{"id":"act_104","title":"고궁 산책","tip":"한복 입으면 무료 입장인 곳도 있어요.","category":"자연·산책","duration":"3h","budget":2,"companion":["solo","pair","kids"],"locationType":"out","distanceLevel":2,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"고궁"},{"id":"act_105","title":"한옥마을 골목 걷기","tip":"골목마다 사진 한 장씩.","category":"자연·산책","duration":"3h","budget":0,"companion":["solo","pair","kids"],"locationType":"out","distanceLevel":2,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"한옥마을"},{"id":"act_106","title":"벽화마을 구경","tip":"벽화 앞에서 따라 하기 사진 찍기.","category":"문화·배움","duration":"3h","budget":0,"companion":["solo","pair","kids"],"locationType":"out","distanceLevel":2,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"벽화마을"},{"id":"act_107","title":"하천 산책로 걷기","tip":"물소리 들으며 30분 걷고 돌아오기.","category":"자연·산책","duration":"1h","budget":0,"companion":["solo","pair","kids"],"locationType":"out","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"하천 산책로"},{"id":"act_108","title":"출렁다리 건너기","tip":"생각보다 많이 흔들려요. 그게 재미.","category":"자연·산책","duration":"half","budget":0,"companion":["solo","pair","kids"],"locationType":"out","distanceLevel":3,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"출렁다리"},{"id":"act_109","title":"당일 템플스테이","tip":"차담과 명상만 해도 마음이 정리돼요.","category":"문화·배움","duration":"half","budget":9,"companion":["solo"],"locationType":"out","distanceLevel":2,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"템플스테이 당일"},{"id":"act_110","title":"승마 체험","tip":"짧은 체험 코스부터. 아이도 가능해요.","category":"놀이·체험","duration":"3h","budget":9,"companion":["solo","pair","kids"],"locationType":"out","distanceLevel":3,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"승마 체험"},{"id":"act_111","title":"카트 체험","tip":"직선 구간에서 소리 지르기 필수.","category":"운동","duration":"1h","budget":9,"companion":["pair","kids"],"locationType":"out","distanceLevel":2,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"카트 체험"},{"id":"act_112","title":"실내 서핑 체험","tip":"넘어지는 게 기본이라 오히려 재밌어요.","category":"운동","duration":"3h","budget":9,"companion":["solo","pair"],"locationType":"in","distanceLevel":2,"prepLevel":1,"coolOff":false,"actionType":"map","searchKeyword":"실내 서핑"},{"id":"act_113","title":"스키장 당일치기","tip":"장비는 현장 대여로 짐을 줄이세요.","category":"운동","duration":"half","budget":9,"companion":["solo","pair","kids"],"locationType":"out","distanceLevel":3,"prepLevel":2,"coolOff":false,"actionType":"map","searchKeyword":"스키장"},{"id":"act_114","title":"발 마사지 받기","tip":"걸은 날 저녁에 30분 받으면 다음 날이 달라요.","category":"휴식","duration":"1h","budget":9,"companion":["solo"],"locationType":"in","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"발마사지"},{"id":"act_115","title":"브런치 카페 가기","tip":"평일 늦은 아침이면 한가해요.","category":"맛집·카페","duration":"1h","budget":9,"companion":["pair"],"locationType":"in","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"브런치 카페"},{"id":"act_116","title":"루프탑 카페","tip":"날 좋은 날 하늘 보며 한 잔.","category":"맛집·카페","duration":"1h","budget":2,"companion":["pair"],"locationType":"out","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"루프탑 카페"},{"id":"act_117","title":"소극장 연극 한 편","tip":"당일 할인표가 나오는 경우가 많아요.","category":"문화·배움","duration":"3h","budget":9,"companion":["solo","pair"],"locationType":"in","distanceLevel":2,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"소극장 연극"},{"id":"act_118","title":"재즈바 라이브","tip":"음료 한 잔에 라이브 한 세트.","category":"문화·배움","duration":"3h","budget":9,"companion":["pair"],"locationType":"in","distanceLevel":2,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"재즈바"},{"id":"act_119","title":"거리 버스킹 구경","tip":"좋았던 곡 제목 하나 적어 오기.","category":"문화·배움","duration":"1h","budget":0,"companion":["solo","pair"],"locationType":"out","distanceLevel":2,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"버스킹"},{"id":"act_120","title":"도서관 무료 강좌 듣기","tip":"구립 도서관 강좌는 대부분 무료예요.","category":"문화·배움","duration":"3h","budget":0,"companion":["solo"],"locationType":"in","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"도서관 강좌"},{"id":"act_121","title":"가구 매장 쇼룸 구경","tip":"내 방에 놓고 싶은 것 하나만 골라 보기.","category":"놀이·체험","duration":"3h","budget":0,"companion":["solo","pair","kids"],"locationType":"in","distanceLevel":2,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"가구 매장"},{"id":"act_122","title":"LP·음반 가게 구경","tip":"표지만 보고 한 장 골라 들어 보기.","category":"문화·배움","duration":"1h","budget":0,"companion":["solo","pair"],"locationType":"in","distanceLevel":2,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"LP 가게"},{"id":"act_123","title":"화원에서 작은 화분 하나","tip":"키우기 쉬운 식물을 물어보고 고르세요.","category":"정리·생활","duration":"1h","budget":2,"companion":["solo","pair","kids"],"locationType":"in","distanceLevel":2,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"화원"},{"id":"act_124","title":"줄넘기 300개","tip":"100개씩 세 번. 집 앞 공터면 충분해요.","category":"운동","duration":"30m","budget":0,"companion":["solo","pair","kids"],"locationType":"out","distanceLevel":1,"prepLevel":1,"coolOff":false,"actionType":"map","searchKeyword":"공원"},{"id":"act_125","title":"셀프 세차","tip":"깨끗해진 차 보면 기분까지 맑아져요.","category":"정리·생활","duration":"1h","budget":2,"companion":["solo"],"locationType":"out","distanceLevel":3,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"셀프 세차장"},{"id":"act_126","title":"10분 스트레칭 따라하기","tip":"누워서 하는 스트레칭부터. 끝나면 몸이 한결 가벼워져요.","category":"운동","duration":"30m","budget":0,"companion":["solo","pair","kids"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"youtube","searchKeyword":"10분 스트레칭"},{"id":"act_127","title":"창문 열고 환기 + 제자리 걷기 5분","tip":"찬 공기 한 번 마시고 제자리 걷기. 기분 전환에 딱.","category":"운동","duration":"30m","budget":0,"companion":["solo","pair","kids"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"youtube","searchKeyword":"제자리 걷기 운동"},{"id":"act_128","title":"좋아하는 노래 3곡에 맞춰 춤추기","tip":"아무도 안 봐요. 3곡이면 땀이 살짝 나요.","category":"운동","duration":"30m","budget":0,"companion":["solo","pair","kids"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"youtube","searchKeyword":"신나는 노래 모음"},{"id":"act_129","title":"집 한 구역만 정리하기","tip":"서랍 하나, 책장 한 칸만. 끝나면 사진 찍어 두기.","category":"정리·생활","duration":"30m","budget":0,"companion":["solo","pair","kids"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"youtube","searchKeyword":"정리정돈 꿀팁"},{"id":"act_130","title":"아파트 계단 5층 오르내리기","tip":"엘리베이터 대신 계단 왕복 두 번.","category":"운동","duration":"30m","budget":0,"companion":["solo","pair"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"none","searchKeyword":""},{"id":"act_131","title":"홈트 영상 하나 끝까지","tip":"15분짜리 초보 홈트 하나만 골라 끝까지.","category":"운동","duration":"30m","budget":0,"companion":["solo","pair"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"youtube","searchKeyword":"15분 홈트 초보"},{"id":"act_132","title":"플랭크 1분 챌린지","tip":"30초부터 시작해도 괜찮아요. 가족과 같이 하면 더 재밌어요.","category":"운동","duration":"30m","budget":0,"companion":["solo","pair","kids"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"youtube","searchKeyword":"플랭크 챌린지"},{"id":"act_133","title":"냉장고 재료로 새 요리 하나","tip":"있는 재료로 처음 해보는 레시피 도전.","category":"맛집·카페","duration":"1h","budget":0,"companion":["solo","pair","kids"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"youtube","searchKeyword":"냉장고 파먹기 레시피"},{"id":"act_134","title":"화분 물 주고 잎 닦아 주기","tip":"식물 돌보기 10분이면 마음도 차분해져요.","category":"정리·생활","duration":"30m","budget":0,"companion":["solo","pair","kids"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"none","searchKeyword":""},{"id":"act_135","title":"폼롤러로 몸 풀기","tip":"등과 다리 위주로 10분.","category":"운동","duration":"30m","budget":0,"companion":["solo"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"youtube","searchKeyword":"폼롤러 사용법"},{"id":"act_136","title":"아이와 거실 보물찾기","tip":"작은 물건 5개 숨기고 찾기. 아이도 어른도 움직이게 돼요.","category":"아이","duration":"30m","budget":0,"companion":["kids"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"none","searchKeyword":""},{"id":"act_137","title":"요가 매트 깔고 호흡 10분","tip":"잠들기 전 몸이 무거울 때 딱 좋아요.","category":"운동","duration":"30m","budget":0,"companion":["solo"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"youtube","searchKeyword":"10분 요가"},{"id":"act_138","title":"종이비행기 멀리 날리기 대회","tip":"접는 법을 바꿔 가며 기록 재기.","category":"휴식","duration":"30m","budget":0,"companion":["solo","pair","kids"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"youtube","searchKeyword":"멀리 나는 종이비행기 접기"},{"id":"act_139","title":"이불 텐트 아지트 만들기","tip":"의자와 이불로 아지트. 그 안에서 책 읽기.","category":"아이","duration":"1h","budget":0,"companion":["kids"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"none","searchKeyword":""},{"id":"act_140","title":"아이와 쿠키 굽기","tip":"반죽 모양은 아이 마음대로.","category":"아이","duration":"1h","budget":0,"companion":["kids"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"youtube","searchKeyword":"아이와 쿠키 만들기"},{"id":"act_141","title":"풍선 배구","tip":"바닥에 안 떨어뜨리고 몇 번 치나 세기.","category":"아이","duration":"30m","budget":0,"companion":["kids"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"none","searchKeyword":""},{"id":"act_142","title":"동화책 역할극","tip":"아이가 주인공, 어른은 악당 역할.","category":"아이","duration":"30m","budget":0,"companion":["kids"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"none","searchKeyword":""},{"id":"act_143","title":"어린이 체조 따라하기","tip":"노래 나오는 체조 영상 두 개면 충분해요.","category":"아이","duration":"30m","budget":0,"companion":["kids"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"youtube","searchKeyword":"어린이 체조"},{"id":"act_144","title":"종이컵 높이 쌓기","tip":"종이컵 30개로 탑 쌓기 시합.","category":"아이","duration":"30m","budget":0,"companion":["kids"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"youtube","searchKeyword":"종이컵 쌓기 놀이"},{"id":"act_145","title":"신문지 찢기 놀이","tip":"찢고 뿌리고, 마지막엔 같이 치우기까지 놀이로.","category":"아이","duration":"30m","budget":0,"companion":["kids"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"youtube","searchKeyword":"신문지 놀이"},{"id":"act_146","title":"클레이로 동물 만들기","tip":"좋아하는 동물 하나씩 만들어 전시.","category":"아이","duration":"1h","budget":0,"companion":["kids"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"youtube","searchKeyword":"클레이 만들기"},{"id":"act_147","title":"가족 윷놀이·보드게임","tip":"지는 사람이 설거지 같은 작은 벌칙 하나.","category":"놀이·체험","duration":"1h","budget":0,"companion":["pair","kids"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"none","searchKeyword":""},{"id":"act_148","title":"손글씨 편지 한 장","tip":"고마운 사람 한 명에게 다섯 줄만.","category":"휴식","duration":"30m","budget":0,"companion":["solo","pair","kids"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"none","searchKeyword":""},{"id":"act_149","title":"휴대폰 사진 100장 정리","tip":"흔들린 사진, 같은 사진부터 지우기.","category":"정리·생활","duration":"30m","budget":0,"companion":["solo"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"none","searchKeyword":""},{"id":"act_150","title":"다큐멘터리 한 편","tip":"가 보고 싶은 나라 다큐 하나.","category":"문화·배움","duration":"1h","budget":0,"companion":["solo","pair","kids"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"youtube","searchKeyword":"여행 다큐멘터리"},{"id":"act_151","title":"10분 명상","tip":"타이머 맞추고 숨에만 집중.","category":"휴식","duration":"30m","budget":0,"companion":["solo"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"youtube","searchKeyword":"10분 명상"},{"id":"act_152","title":"핸드드립 커피 내리기","tip":"물 붓는 속도만 바꿔도 맛이 달라요.","category":"맛집·카페","duration":"30m","budget":0,"companion":["solo","pair"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"youtube","searchKeyword":"핸드드립 커피 내리는 법"},{"id":"act_153","title":"라면 업그레이드 레시피","tip":"집에 있는 재료 하나 더 넣어 보기.","category":"맛집·카페","duration":"30m","budget":0,"companion":["solo","pair","kids"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"youtube","searchKeyword":"라면 레시피"},{"id":"act_154","title":"옷장에서 안 입는 옷 5벌 꺼내기","tip":"1년 안 입은 옷부터. 기부나 중고거래로.","category":"정리·생활","duration":"1h","budget":0,"companion":["solo"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"youtube","searchKeyword":"옷장 정리"},{"id":"act_155","title":"중고거래에 물건 하나 올리기","tip":"안 쓰는 물건 하나가 커피값이 돼요.","category":"정리·생활","duration":"30m","budget":0,"companion":["solo"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"none","searchKeyword":""},{"id":"act_156","title":"스쿼트 100개","tip":"20개씩 다섯 번, 사이사이 물 한 모금.","category":"운동","duration":"30m","budget":0,"companion":["solo","pair"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"youtube","searchKeyword":"스쿼트 자세"},{"id":"act_157","title":"영어 쉐도잉 15분","tip":"좋아하는 영화 장면 하나 따라 말하기.","category":"문화·배움","duration":"30m","budget":0,"companion":["solo"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"youtube","searchKeyword":"영어 쉐도잉"},{"id":"act_158","title":"무료 온라인 강의 한 편","tip":"궁금했던 분야 강의 하나만.","category":"문화·배움","duration":"1h","budget":0,"companion":["solo"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"youtube","searchKeyword":"무료 강의"},{"id":"act_159","title":"이번 달 지출 정리","tip":"카드 내역 보고 항목별로 세 줄 정리.","category":"정리·생활","duration":"30m","budget":0,"companion":["solo"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"none","searchKeyword":""},{"id":"act_160","title":"운동화 빨기","tip":"하얀 운동화가 다시 하얘지는 쾌감.","category":"정리·생활","duration":"1h","budget":0,"companion":["solo"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"youtube","searchKeyword":"운동화 세탁법"},{"id":"act_161","title":"베란다 캠핑","tip":"돗자리와 조명만 있으면 베란다가 캠핑장.","category":"자연·산책","duration":"3h","budget":0,"companion":["pair","kids"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"youtube","searchKeyword":"베란다 캠핑"},{"id":"act_162","title":"쉬운 그림 따라 그리기","tip":"영상 하나 보며 따라 그리기. 완성작은 냉장고에.","category":"휴식","duration":"1h","budget":0,"companion":["solo","pair","kids"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"youtube","searchKeyword":"쉬운 그림 그리기"},{"id":"act_163","title":"종이접기 하나 완성","tip":"학, 개구리, 하트 중 하나.","category":"휴식","duration":"30m","budget":0,"companion":["solo","pair","kids"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"youtube","searchKeyword":"종이접기"},{"id":"act_164","title":"부모님·친구에게 영상통화","tip":"용건 없이 안부만. 10분이면 충분해요.","category":"휴식","duration":"30m","budget":0,"companion":["solo"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"none","searchKeyword":""},{"id":"act_165","title":"달고나 커피 만들기","tip":"400번 젓기 도전.","category":"맛집·카페","duration":"30m","budget":0,"companion":["solo","pair","kids"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"youtube","searchKeyword":"달고나 커피"},{"id":"act_166","title":"에어프라이어로 빵 굽기","tip":"냉동 생지 하나면 카페 부럽지 않아요.","category":"맛집·카페","duration":"1h","budget":0,"companion":["solo","pair","kids"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"youtube","searchKeyword":"에어프라이어 빵"},{"id":"act_167","title":"집에서 영화 한 편 끝까지","tip":"고르는 데 10분 이상 쓰지 않기 규칙.","category":"문화·배움","duration":"3h","budget":0,"companion":["solo","pair","kids"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"none","searchKeyword":""},{"id":"act_168","title":"목·어깨 스트레칭","tip":"오래 앉아 있었다면 지금 바로.","category":"운동","duration":"30m","budget":0,"companion":["solo"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"youtube","searchKeyword":"목 어깨 스트레칭"},{"id":"act_169","title":"버킷리스트 10개 적기","tip":"올해 안에 할 수 있는 것 위주로.","category":"휴식","duration":"30m","budget":0,"companion":["solo"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"none","searchKeyword":""},{"id":"act_170","title":"읽다 만 책 한 챕터","tip":"딱 한 챕터만. 더 읽고 싶으면 계속.","category":"문화·배움","duration":"30m","budget":0,"companion":["solo"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"none","searchKeyword":""},{"id":"act_171","title":"감사한 일 세 줄 쓰기","tip":"자기 전에 쓰면 잠도 잘 와요.","category":"휴식","duration":"30m","budget":0,"companion":["solo"],"locationType":"home","distanceLevel":0,"prepLevel":0,"coolOff":false,"actionType":"none","searchKeyword":""},{"id":"act_172","title":"안 가본 독립서점에서 1만 원 이하 책 한 권","tip":"주인장 추천 코너에서 첫 문장만 읽고 골라 보세요.","category":"문화·배움","duration":"1h","budget":2,"companion":["solo","pair"],"locationType":"in","distanceLevel":2,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"독립서점"},{"id":"act_173","title":"공원 벤치에서 드립커피 들고 멍때리기","tip":"휴대폰은 주머니에 넣고 10분만 주변 소리에 집중해 보세요.","category":"휴식","duration":"1h","budget":2,"companion":["solo","pair","kids"],"locationType":"out","distanceLevel":1,"prepLevel":0,"coolOff":false,"actionType":"map","searchKeyword":"근린공원"}]</script>
+<script>
+// 추천 엔진: 화면과 상관없이 조건(S)과 활동 목록만으로 동작
+// 활동 형식은 js/data/activities.json 참고
+(function (YP) {
+  const R = { '30m': 0, '1h': 1, '3h': 2, half: 3 };
+  const WHO = { solo: 'solo', pair: 'pair', kids: 'kids' };
+
+  // 조건 하나하나
+  const timeOk = (a, S) => R[a.duration] <= R[S.time];
+  const costOk = (a, S) => S.cost === 'any' || (S.cost === '2' ? a.budget <= 2 : a.budget === 0);
+  const whoOk = (a, S) => a.companion.includes(WHO[S.who]);
+  const placeOk = (a, S) => (S.place === 'any' ? a.locationType !== 'home' : a.locationType === S.place);
+  const weatherOk = (a, S) => {
+    if (a.locationType === 'home' || S.wx === 'sun') return true;
+    if (S.wx === 'rain') return a.locationType === 'in';
+    if (S.wx === 'cold') return a.locationType === 'in' || R[a.duration] <= 1;
+    return a.locationType === 'in' || a.coolOff || a.duration === '30m'; // hot
+  };
+  // 이동 수단: distanceLevel(1 걸어서, 2 대중교통 거리, 3 차 필요)과 prepLevel(짐)로 판단
+  const moveOk = (a, S) => {
+    const d = a.distanceLevel, g = a.prepLevel;
+    if (a.locationType === 'home' || S.move === 'car') return true;
+    if (S.move === 'moto') return g < 2;
+    if (S.move === 'bus') return d < 3 && g < 2;
+    if (S.move === 'bike') return d === 1 || (d === 2 && g === 0);
+    return d === 1; // walk
+  };
+  // 거절 사유로 생긴 임시 조건
+  const banOk = (a, ban) =>
+    (!ban.far || a.locationType === 'home' || a.distanceLevel <= 1) &&
+    (!ban.cost || a.budget === 0) &&
+    (!ban.gear || a.prepLevel === 0);
+
+  const filter = (acts, S) => acts.filter(a => weatherOk(a, S) && moveOk(a, S) && timeOk(a, S) && costOk(a, S) && whoOk(a, S) && placeOk(a, S));
+
+  // 다음 추천 하나 고르기: 거절 사유 반영, 이미 본 것 피하기
+  function next(acts, S, ban, seen) {
+    const base = filter(acts, S);
+    if (!base.length) return null;
+    let p = base.filter(a => banOk(a, ban));
+    if (!p.length) p = base;
+    const fresh = p.filter(a => !seen.includes(a));
+    if (fresh.length) p = fresh;
+    return p[Math.floor(Math.random() * p.length)];
+  }
+
+  // 0건일 때: 조건 하나만 풀어서 대안 n개
+  const RELAX = [['cost', 'any', '예산'], ['place', 'any', '장소'], ['time', 'half', '시간'], ['move', 'car', '이동 수단'], ['wx', 'sun', '날씨'], ['place', 'home', '장소']];
+  function relax(acts, S, n = 3) {
+    for (const [k, v, name] of RELAX) {
+      if (S[k] === v) continue;
+      const p = filter(acts, { ...S, [k]: v });
+      if (p.length) return { name, items: p.slice().sort(() => Math.random() - 0.5).slice(0, n) };
+    }
+    return null;
+  }
+
+  // 접속 시각·계절로 기본 조건 정하기 (하루 첫 접속 때만)
+  function autoDefaults(now, saved) {
+    const S = {}, h = now.getHours(), wd = now.getDay(), we = wd === 0 || wd === 6, mo = now.getMonth() + 1, night = h >= 22 || h < 6;
+    S.time = night ? '30m' : we && h < 15 ? '3h' : '1h';
+    S.wx = [12, 1, 2].includes(mo) ? 'cold' : [7, 8].includes(mo) ? 'hot' : 'sun';
+    S.place = night ? 'home' : saved.place === 'home' ? 'any' : saved.place || 'any';
+    if (!we && h >= 18 && !night && saved.move !== 'car') S.move = 'walk';
+    const when = night ? '늦은 밤' : (we ? '주말 ' : '평일 ') + (h < 12 ? '오전' : h < 17 ? '오후' : '저녁');
+    return { S, note: `지금 시간(${when})과 계절에 맞춰 골라 뒀어요. 실제 날씨가 다르면 바꿔 주세요.` };
+  }
+
+  YP.recommender = { filter, next, relax, autoDefaults };
+})(window.YP = window.YP || {});
+</script>
+<script>
+// 외부 연결 어댑터: 화면은 이 함수들만 부른다.
+// 지금은 지도·유튜브 검색 링크와 가짜(Mock) 응답. 나중에 실제 API로 이 파일만 바꾸면 된다.
+// 주의: API 키는 앱 코드에 넣지 말고, 작은 서버(예: Cloudflare Workers)를 거쳐 호출할 것.
+(function (YP) {
+  const enc = encodeURIComponent;
+
+  // 지금 쓰는 링크 연결
+  const links = {
+    naverMap: kw => `https://map.naver.com/p/search/${enc('내 주변 ' + kw)}`,
+    kakaoMap: kw => `https://map.kakao.com/?q=${enc('내 주변 ' + kw)}`,
+    youtube: kw => `https://www.youtube.com/results?search_query=${enc(kw)}`,
+  };
+
+  // 1) 위치 기반 날씨 → 앱의 날씨 칩 값('sun'|'rain'|'cold'|'hot')으로 돌려준다
+  //    후보: 기상청 단기예보(공공데이터포털), OpenWeather
+  async function getCurrentWeather(lat, lon) {
+    // TODO 실제 호출. 반환 형식은 유지할 것
+    return { wx: null, tempC: null, desc: '', source: 'mock' }; // wx:null 이면 사용자가 고른 값을 그대로 씀
+  }
+
+  // 2) 근처 장소 검색 → 결과 카드에 "걸어서 7분 ○○카페"처럼 표시
+  //    후보: 카카오 로컬 키워드 검색(/v2/local/search/keyword.json, x·y·radius·sort=distance)
+  async function searchNearbyPlaces(keyword, lat, lon, opts = {}) {
+    return {
+      source: 'mock',
+      places: [
+        // { name:'○○카페', distanceM:520, walkMin:7, address:'', phone:'', mapUrl:'https://place.map.kakao.com/...' }
+      ],
+    };
+  }
+
+  // 3) 근처 축제·공연·행사 → 추천 후보에 "이번 주 행사"로 섞기
+  //    후보: 한국관광공사 TourAPI(위치기반 관광정보 locationBasedList, 행사정보 searchFestival)
+  //    실시간 호출 대신 주 1회 받아 정리해 두는 방식 권장(끝난 행사 섞임 방지)
+  async function fetchLocalEvents(lat, lon, opts = {}) {
+    return {
+      source: 'mock',
+      events: [
+        // { title:'○○ 겨울 축제', startDate:'2026-12-20', endDate:'2026-12-31', place:'', distanceKm:3.2, url:'' }
+      ],
+    };
+  }
+
+  // 위치 얻기 (웹앱·안드로이드 앱에서 동작, 시제품 링크에서는 막혀 있음)
+  function getLocation() {
+    return new Promise(res => {
+      if (!navigator.geolocation) return res(null);
+      navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lon: p.coords.longitude }), () => res(null), { timeout: 8000, maximumAge: 600000 });
+    });
+  }
+
+  YP.external = { links, getCurrentWeather, searchNearbyPlaces, fetchLocalEvents, getLocation };
+})(window.YP = window.YP || {});
+</script>
+<script>
+// 기록·조건·배경색 저장 (지금은 브라우저 localStorage). 나중에 서버 저장으로 바꿀 때 이 파일만 고친다.
+(function (YP) {
+  const K = { log: 'nowwhat-log', filters: 'nowwhat-f', skin: 'nowwhat-skin' };
+  const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+  const set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const today = () => new Date().toLocaleDateString('ko-KR');
+
+  let log = get(K.log, []);
+  const ym = d => { const p = (d || '').match(/\d+/g); return p ? +p[0] * 100 + +p[1] : 0; };
+
+  const api = {
+    today,
+    getLog: () => log,
+    addLog(title) { log.unshift({ t: title, d: today() }); set(K.log, log.slice(0, 500)); },
+    monthLog() { const n = new Date(), k = n.getFullYear() * 100 + n.getMonth() + 1; return log.filter(x => ym(x.d) === k); },
+    streak() { const days = new Set(log.map(z => z.d)); let n = 0; const d = new Date(); while (days.has(d.toLocaleDateString('ko-KR'))) { n++; d.setDate(d.getDate() - 1); } return n; },
+    backup: () => JSON.stringify({ app: 'nowwhat', v: 1, saved: new Date().toISOString(), log }, null, 1),
+    // 백업 합치기: 같은 날 같은 활동은 건너뜀. 반환: 추가된 개수 (형식 오류면 예외)
+    restore(txt) {
+      const o = JSON.parse(txt), arr = Array.isArray(o) ? o : o.log;
+      if (!Array.isArray(arr)) throw new Error('format');
+      const key = z => z.t + '|' + z.d, have = new Set(log.map(key)); let add = 0;
+      arr.filter(z => z && typeof z.t === 'string' && typeof z.d === 'string').forEach(z => {
+        if (!have.has(key(z))) { log.push({ t: z.t, d: z.d }); have.add(key(z)); add++; }
+      });
+      set(K.log, log.slice(0, 500)); return add;
+    },
+    getFilters: () => get(K.filters, {}),
+    saveFilters: S => set(K.filters, { ...S, day: today() }),
+    getSkin: () => { try { return localStorage.getItem(K.skin); } catch (e) { return null; } },
+    setSkin: v => { try { localStorage.setItem(K.skin, v); } catch (e) {} },
+  };
+  YP.storage = api;
+})(window.YP = window.YP || {});
+</script>
+<script>
+// 미션 완료 스탬프 카드(1080x1920, 인스타 스토리 크기)와 파일 저장·공유
+(function (YP) {
+  const wrap = (c, t, max) => { const out = []; let line = ''; for (const ch of t) { if (c.measureText(line + ch).width > max && line) { out.push(line); line = ch; } else line += ch; } if (line) out.push(line); return out; };
+
+  // info: { title, meta, monthCount, streak }
+  async function render(info) {
+    try { await Promise.all([document.fonts.load('80px Jua'), document.fonts.load('40px Pretendard')]); } catch (e) {}
+    const W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
+    const F1 = 'Jua, Pretendard, sans-serif', F2 = 'Pretendard, "Noto Sans KR", sans-serif';
+    c.fillStyle = '#fdf2e1'; c.fillRect(0, 0, W, H);
+    c.fillStyle = '#c5b4e3'; c.globalAlpha = .5; c.beginPath(); c.arc(930, 170, 190, 0, 7); c.fill();
+    c.fillStyle = '#9cd6b0'; c.globalAlpha = .55; c.beginPath(); c.arc(760, 90, 110, 0, 7); c.fill(); c.globalAlpha = 1;
+    const x = 90, y = 300, w = 900, hh = 1380;
+    c.fillStyle = '#fff'; c.beginPath(); c.roundRect ? c.roundRect(x, y, w, hh, 40) : c.rect(x, y, w, hh); c.fill();
+    c.fillStyle = '#fdf2e1'; for (let i = 0; i < 14; i++) { c.beginPath(); c.arc(x + 32 + i * 64, y + hh, 22, 0, 7); c.fill(); }
+    c.fillStyle = '#2a2320'; c.textAlign = 'center';
+    c.font = `64px ${F1}`; c.fillText('오늘의 미션 완료!', W / 2, y + 130);
+    c.font = `32px ${F2}`; c.fillStyle = '#8a7a6a'; c.fillText(new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' }), W / 2, y + 190);
+    c.strokeStyle = '#eedcbc'; c.setLineDash([14, 12]); c.lineWidth = 4; c.beginPath(); c.moveTo(x + 60, y + 240); c.lineTo(x + w - 60, y + 240); c.stroke(); c.setLineDash([]);
+    c.fillStyle = '#2a2320'; c.font = `80px ${F1}`; const ls = wrap(c, info.title, w - 140).slice(0, 3);
+    ls.forEach((l, i) => c.fillText(l, W / 2, y + 360 + i * 100));
+    if (info.meta) { c.font = `34px ${F2}`; c.fillStyle = '#8a7a6a'; c.fillText(info.meta, W / 2, y + 360 + ls.length * 100 + 10); }
+    const sy = y + 360 + ls.length * 100 + 250; c.save(); c.translate(W / 2, sy); c.rotate(-.14);
+    c.strokeStyle = '#e0941a'; c.fillStyle = 'rgba(255,178,44,.18)'; c.lineWidth = 12; c.beginPath(); c.arc(0, 0, 150, 0, 7); c.fill(); c.stroke();
+    c.lineWidth = 4; c.beginPath(); c.arc(0, 0, 122, 0, 7); c.stroke();
+    c.fillStyle = '#d9800f'; c.font = `64px ${F1}`; c.fillText('해냈다!', 0, 22); c.restore();
+    const cnt = info.monthCount, gy = sy + 290;
+    c.fillStyle = '#2a2320'; c.font = `40px ${F1}`; c.fillText(`이번 달 새로 해본 일 ${cnt}가지${info.streak > 1 ? ` · ${info.streak}일 연속` : ''}`, W / 2, gy);
+    const per = 10, r = 30, gx = W / 2 - (per - 1) * 39;
+    for (let i = 0; i < 20; i++) { const cx = gx + (i % per) * 78, cy = gy + 70 + Math.floor(i / per) * 78; c.beginPath(); c.arc(cx, cy, r, 0, 7); if (i < cnt) { c.fillStyle = '#ffb22c'; c.fill(); } else { c.strokeStyle = '#eedcbc'; c.lineWidth = 4; c.stroke(); } }
+    c.fillStyle = '#2a2320'; c.font = `44px ${F1}`; c.fillText('뭐 좀 해볼라꼬?', W / 2, H - 150);
+    c.font = `30px ${F2}`; c.fillStyle = '#8a7a6a'; c.fillText("by Yang's Picks · 심심할 때 버튼 하나", W / 2, H - 100);
+    return cv;
+  }
+
+  // 파일 저장: 시제품 링크(claude.ai)에서는 downloads 기능, 웹앱·안드로이드에서는 일반 다운로드
+  async function save(name, data) {
+    let ns = null;
+    try { if (window.claude && claude.use) ns = await claude.use('downloads'); } catch (e) {}
+    if (ns) {
+      try { await ns.save({ filename: name, data }); return 'saved'; }
+      catch (e) { return e && e.code === 'declined' ? 'declined' : 'fail'; }
+    }
+    try {
+      const b = data instanceof Blob ? data : new Blob([data]), u = URL.createObjectURL(b), a = document.createElement('a');
+      a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); return 'saved';
+    } catch (e) { return 'fail'; }
+  }
+
+  // 공유 시트(폰): 이미지 파일 공유. 안 되면 false
+  async function share(blob, name, title) {
+    try {
+      const f = new File([blob], name, { type: blob.type || 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title }); return true; }
+    } catch (e) {}
+    return false;
+  }
+
+  YP.stamp = { render };
+  YP.files = { save, share };
+})(window.YP = window.YP || {});
+</script>
+<script>
+// 화면: 버튼·카드·기록·설정을 그리고 다른 모듈을 연결만 한다
+(async function (YP) {
+  const $ = s => document.querySelector(s);
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const { recommender: rec, storage: st, external: ext, stamp, files } = YP;
+
+  // 활동 데이터: 한 파일 시제품은 페이지 안에, 웹앱은 activities.json에서
+  async function loadActivities() {
+    const el = document.getElementById('yp-acts');
+    if (el) return JSON.parse(el.textContent);
+    const r = await fetch('js/data/activities.json'); return r.json();
+  }
+  let A = [];
+  try { A = await loadActivities(); } catch (e) { $('#res').innerHTML = '<p class="none">활동 목록을 불러오지 못했어요. 새로고침해 주세요.</p>'; return; }
+
+  const F = {
+    wx: [['sun', '맑음'], ['rain', '비·눈'], ['cold', '많이 추움'], ['hot', '많이 더움']],
+    time: [['30m', '30분'], ['1h', '1시간'], ['3h', '2~3시간'], ['half', '반나절']],
+    cost: [['0', '무료'], ['2', '2만 원 이하'], ['any', '상관없음']],
+    who: [['solo', '혼자'], ['pair', '친구·연인'], ['kids', '아이와']],
+    move: [['walk', '걸어서'], ['bike', '자전거'], ['bus', '대중교통'], ['moto', '오토바이'], ['car', '자가용']],
+    place: [['in', '실내'], ['out', '실외'], ['home', '집에서 가볍게'], ['any', '상관없음']],
+  };
+  const TL = { '30m': '약 30분', '1h': '약 1시간', '3h': '2~3시간', half: '반나절' }, CL = { 0: '무료', 2: '2만 원 이하', 9: '2만 원 이상' };
+  const PL = { in: '실내', out: '실외', home: '집에서' }, DL = { 1: '걸어서 가능', 2: '대중교통 거리', 3: '차 필요' }, GL = ['빈손 OK', '가방 하나', '짐 많음'];
+  const metaOf = a => `${TL[a.duration]} · ${CL[a.budget]} · ${PL[a.locationType]}`;
+
+  // ---- 조건: 저장값 + 하루 첫 접속이면 자동 기본값 ----
+  const S = { move: 'bus', wx: 'sun', time: '1h', cost: 'any', who: 'solo', place: 'any' };
+  const saved = st.getFilters(); Object.assign(S, saved); delete S.day;
+  let autoMsg = '';
+  if (saved.day !== st.today()) { const d = rec.autoDefaults(new Date(), saved); Object.assign(S, d.S); autoMsg = d.note; }
+  const lab = (k, v) => (F[k].find(x => x[0] === v) || ['', ''])[1];
+  const sumUp = () => {
+    $('#sum').innerHTML = ['wx', 'time', 'cost', 'who', 'move', 'place'].map(k => `<i>${esc(k === 'place' && S[k] === 'any' ? '밖 어디든' : k === 'cost' && S[k] === 'any' ? '예산 상관없음' : lab(k, S[k]))}</i>`).join('');
+    $('#auto').textContent = autoMsg;
+  };
+  document.querySelectorAll('.filters .chips').forEach(el => {
+    const k = el.dataset.k;
+    el.innerHTML = F[k].map(([v, l]) => `<button data-v="${v}" aria-pressed="${S[k] === v}">${l}</button>`).join('');
+    el.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return; S[k] = b.dataset.v;
+      el.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+      autoMsg = ''; st.saveFilters(S); sumUp(); reset();
+    });
+  });
+
+  // ---- 추천·다시 돌리기 ----
+  const MAX = 3; let seen = [], tries = 0, ban = {}, t0 = 0;
+  const reset = () => { seen = []; tries = 0; ban = {}; t0 = 0; };
+  const WHY = [['far', '너무 멀어요'], ['cost', '돈 쓰기 싫어요'], ['gear', '준비물 귀찮아요'], ['meh', '그냥 다른 거']];
+
+  function shuffleFx(r, done) {
+    try { navigator.vibrate && navigator.vibrate(30); } catch (e) {}
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) { done(); return; }
+    r.classList.remove('pop'); r.classList.add('spin'); let n = 0;
+    r.innerHTML = '<p style="margin:0">골라 보는 중…</p><h2 class="big"></h2>';
+    const h2 = r.querySelector('.big'), it = setInterval(() => {
+      h2.textContent = A[Math.floor(Math.random() * A.length)].title;
+      if (++n > 5) { clearInterval(it); r.classList.remove('spin'); done(); void r.offsetWidth; r.classList.add('pop'); }
+    }, 60);
+  }
+
+  function actionLinks(a) {
+    if (a.actionType === 'youtube') return `<a class="pri" href="${ext.links.youtube(a.searchKeyword)}" target="_blank" rel="noopener">유튜브에서 따라하기</a>`;
+    if (a.actionType === 'map') return `<a class="pri" href="${ext.links.naverMap(a.searchKeyword)}" target="_blank" rel="noopener">네이버 지도에서 찾기</a><a href="${ext.links.kakaoMap(a.searchKeyword)}" target="_blank" rel="noopener">카카오맵</a>`;
+    return '';
+  }
+
+  function card(a, mode) {
+    const r = $('#res'), left = MAX - tries, home = a.locationType === 'home';
+    r.innerHTML = `<p style="margin:0">${home ? '나가긴 싫다면, 이거라도 어때요?' : '오늘은 이거 어때요?'}</p><h2 class="big">${esc(a.title)}</h2>
+    <div class="meta"><span>${TL[a.duration]}</span><span>${CL[a.budget]}</span><span>${PL[a.locationType]}</span>${home ? '' : `<span>${DL[a.distanceLevel]}</span><span>${GL[a.prepLevel]}</span>`}</div>
+    <p class="tip">${esc(a.tip)}</p>
+    <div class="acts">${actionLinks(a)}<button id="done">다녀왔어요! 🎉</button>${mode === 'pick' || left <= 0 ? '' : `<button id="again">다른 거 볼래요 (${left}번 남음)</button>`}</div>
+    ${left <= 0 && mode !== 'pick' && seen.length > 1 ? `<div class="why"><b>세 번 다 돌렸어요. 본 것 중에 하나만 골라 볼까요?</b><div class="chips" id="seen">${seen.map((x, i) => `<button data-i="${i}">${esc(x.title)}</button>`).join('')}</div></div>` : ''}
+    ${mode === 'pick' ? '<p class="left">좋아요, 이걸로 가요. 새로 돌리려면 조건을 바꿔 보세요.</p>' : ''}`;
+    const ag = $('#again');
+    if (ag) ag.onclick = () => {
+      ag.remove(); const w = document.createElement('div'); w.className = 'why';
+      w.innerHTML = `<b>어떤 점이 안 끌려요?</b><div class="chips">${WHY.map(([v, l]) => `<button data-v="${v}">${l}</button>`).join('')}</div>`;
+      r.appendChild(w);
+      w.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.v !== 'meh') ban[b.dataset.v] = 1; tries++; go(true); };
+    };
+    const sv = $('#seen'); if (sv) sv.onclick = e => { const b = e.target.closest('button'); if (b) card(seen[+b.dataset.i], 'pick'); };
+    $('#done').onclick = () => { st.addLog(a.title); draw(); $('#done').textContent = '기록했어요'; $('#done').disabled = true; openStamp(a); };
+  }
+
+  function fallback(r) {
+    const alt = rec.relax(A, S);
+    if (!alt) { r.innerHTML = '<p class="none">조건에 맞는 게 없어요. "조건 미세조정"에서 하나를 풀어 보세요.</p>'; return; }
+    r.innerHTML = `<p style="margin:0">딱 맞는 조건은 없지만, 이건 어때요?</p><p class="left" style="margin:4px 0 10px">${alt.name} 조건 하나만 풀어서 찾았어요.</p><div class="chips" id="alt">${alt.items.map((a, i) => `<button data-i="${i}">${esc(a.title)}</button>`).join('')}</div>`;
+    $('#alt').onclick = e => { const b = e.target.closest('button'); if (b) { const a = alt.items[+b.dataset.i]; seen.push(a); card(a, 'pick'); } };
+  }
+
+  function go(re) {
+    const r = $('#res');
+    r.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    if (!re) {
+      if (Date.now() - t0 > 6e5) reset(); if (!t0) t0 = Date.now();
+      if (seen.length && tries >= MAX) { card(seen[seen.length - 1]); return; }
+      if (seen.length) tries++;
+    }
+    const a = rec.next(A, S, ban, seen);
+    if (!a) { fallback(r); return; }
+    seen.push(a); shuffleFx(r, () => card(a));
+  }
+
+  // ---- 기록 ----
+  function draw() {
+    const m = st.monthLog(), n = new Set(m.map(x => x.t)).size, s = st.streak();
+    $('#cnt').textContent = m.length ? `이번 달 ${n}가지를 새로 해봤어요.${s > 1 ? ` ${s}일 연속 기록 중!` : ''}` : '아직 기록이 없어요. 다녀오면 "다녀왔어요"를 눌러 보세요.';
+    $('#list').innerHTML = m.slice(0, 10).map(x => `<li><span>${esc(x.t)}</span><span>${esc(x.d)}</span></li>`).join('');
+  }
+
+  // ---- 스탬프 카드 ----
+  const dlgMsg = t => { $('#dlgmsg').textContent = t; };
+  async function openStamp(a) {
+    const m = st.monthLog(), title = a ? a.title : (m[0] ? m[0].t : '이번 달도 뭐 좀 해볼라꼬?');
+    const act = a || A.find(z => z.title === title);
+    const cv = await stamp.render({ title, meta: act ? metaOf(act) : '', monthCount: new Set(m.map(z => z.t)).size, streak: st.streak() });
+    $('#stampimg').src = cv.toDataURL('image/png');
+    dlgMsg('이미지를 길게 눌러 저장하거나, 아래 버튼으로 공유하세요.');
+    const blob = () => new Promise(res => cv.toBlob(res, 'image/png'));
+    $('#dl').onclick = async () => { const r = await files.save('뭐좀해볼라꼬_미션완료.png', await blob()); dlgMsg(r === 'saved' ? '저장했어요.' : r === 'declined' ? '저장을 취소했어요.' : '여기서는 저장이 안 돼요. 이미지를 길게 눌러 저장해 주세요.'); };
+    $('#shr').onclick = async () => { if (!(await files.share(await blob(), '뭐좀해볼라꼬_미션완료.png', '오늘의 미션 완료'))) dlgMsg('여기서는 바로 공유가 안 돼요. 이미지를 길게 눌러 저장한 뒤 인스타·카톡에서 올려 주세요.'); };
+    const d = $('#dlg'); try { d.showModal(); } catch (e) { d.setAttribute('open', ''); }
+  }
+  $('#cls').onclick = () => { const d = $('#dlg'); try { d.close(); } catch (e) { d.removeAttribute('open'); } };
+  $('#mstamp').onclick = () => openStamp(null);
+
+  // ---- 설정: 배경 색 ----
+  {
+    const K = [['clay', '말랑 클레이'], ['clay-coral', '클레이 코랄'], ['cream', '크림'], ['sage', '세이지 그린'], ['sky', '하늘'], ['yellow', '처음 노랑']], el = $('#skins');
+    const cur = () => document.documentElement.dataset.skin || 'cream';
+    const paint = () => { el.innerHTML = K.map(([v, l]) => `<button data-v="${v}" aria-pressed="${cur() === v}">${l}</button>`).join(''); };
+    el.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return; const v = b.dataset.v;
+      if (v === 'cream') delete document.documentElement.dataset.skin; else document.documentElement.dataset.skin = v;
+      st.setSkin(v); paint();
+    });
+    paint();
+  }
+
+  // ---- 설정: 기록 백업·복원 ----
+  {
+    const msg = t => { $('#bkmsg').textContent = t; };
+    $('#bk').onclick = async () => {
+      const data = st.backup(); $('#bkt').value = data;
+      try { await navigator.clipboard.writeText(data); msg(`기록 ${st.getLog().length}개를 복사했어요. 메모나 카톡 나에게 보내기에 붙여 두세요.`); }
+      catch (e) { msg(`기록 ${st.getLog().length}개 백업 내용을 위 칸에 만들었어요. 전체 선택해서 복사해 두세요.`); }
+    };
+    $('#bkf').onclick = async () => {
+      const name = `뭐좀해볼라꼬_기록백업_${new Date().toLocaleDateString('ko-KR').replace(/\.\s?/g, '-').replace(/-$/, '')}.json`;
+      const r = await files.save(name, st.backup());
+      msg(r === 'saved' ? '백업 파일을 저장했어요.' : r === 'declined' ? '저장을 취소했어요.' : '여기서는 파일 저장이 안 돼요. "백업 만들기"로 복사해 두세요.');
+    };
+    const restore = txt => { try { const n = st.restore(txt); draw(); msg(`${n}개를 복원했어요. (이미 있던 기록은 건너뜀)`); } catch (e) { msg('백업 내용을 읽지 못했어요. 백업할 때 만든 내용 전체를 붙여 넣었는지 확인해 주세요.'); } };
+    $('#rs').onclick = () => restore($('#bkt').value);
+    $('#rsf').onchange = e => { const f = e.target.files[0]; if (f) f.text().then(restore); };
+  }
+
+  // ---- 웹앱: 홈 화면에 추가 안내 + 오프라인 캐시 ----
+  {
+    let deferred = null; const box = $('#install');
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; if (box) box.hidden = false; });
+    if (box) $('#installbtn').onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; box.hidden = true; };
+    const standalone = matchMedia('(display-mode: standalone)').matches;
+    const ios = /iphone|ipad/i.test(navigator.userAgent);
+    if (box && ios && !standalone && location.protocol === 'https:' && !/claude/.test(location.host)) { box.hidden = false; $('#installbtn').hidden = true; $('#installmsg').textContent = '아이폰은 공유 버튼 → "홈 화면에 추가"를 누르면 앱처럼 쓸 수 있어요.'; }
+    if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude/.test(location.host)) navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+
+  // 조건 패널: 한 번 열면 다음에도 열린 채로
+  { const c = $('#cond'); try { if (localStorage.getItem('nowwhat-cond') === '1') c.open = true; } catch (e) {}
+    c.addEventListener('toggle', () => { try { localStorage.setItem('nowwhat-cond', c.open ? '1' : '0'); } catch (e) {} }); }
+  $('#go').onclick = () => go(false);
+  draw(); sumUp(); st.saveFilters(S);
+})(window.YP = window.YP || {});
+</script>
+</body>
+</html>
