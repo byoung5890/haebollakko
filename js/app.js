@@ -168,7 +168,7 @@
     const standalone = matchMedia('(display-mode: standalone)').matches;
     const ios = /iphone|ipad/i.test(navigator.userAgent);
     if (box && ios && !standalone && location.protocol === 'https:' && !/claude/.test(location.host)) { box.hidden = false; $('#installbtn').hidden = true; $('#installmsg').textContent = '아이폰은 공유 버튼 → "홈 화면에 추가"를 누르면 앱처럼 쓸 수 있어요.'; }
-    if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude/.test(location.host)) navigator.serviceWorker.register('sw.js').catch(() => {});
+    if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude/.test(location.host)) { const had = !!navigator.serviceWorker.controller; let done = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !done) { done = true; location.reload(); } }); navigator.serviceWorker.register('sw.js').then(r => r.update()).catch(() => {}); }
   }
 
   // 조건 패널: 한 번 열면 다음에도 열린 채로
