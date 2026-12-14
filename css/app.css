@@ -9,7 +9,7 @@ h1,h2,.big{font-family:Jua,Pretendard,sans-serif;font-weight:400;line-height:1.0
 button,a.btn{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-header{padding:28px max(16px,env(safe-area-inset-left)) 8px;max-width:760px;margin:auto;position:relative}
+html{overflow-x:hidden}header{padding:28px max(16px,env(safe-area-inset-left)) 8px;max-width:760px;margin:auto;position:relative;overflow:hidden}
 header::before,header::after{content:"";position:absolute;border-radius:50%;z-index:-1;pointer-events:none}
 header::before{width:150px;height:150px;right:-30px;top:10px;background:#c5b4e3;opacity:.5}
 header::after{width:90px;height:90px;right:90px;top:-20px;background:#9cd6b0;opacity:.55}
