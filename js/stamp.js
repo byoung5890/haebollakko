@@ -2,7 +2,7 @@
 (function (YP) {
   const wrap = (c, t, max) => { const out = []; let line = ''; for (const ch of t) { if (c.measureText(line + ch).width > max && line) { out.push(line); line = ch; } else line += ch; } if (line) out.push(line); return out; };
 
-  // info: { title, meta, monthCount, streak }
+  // info: { title, meta, monthCount, streak, memo(선택), badges(선택) }
   async function render(info) {
     try { await Promise.all([document.fonts.load('80px Jua'), document.fonts.load('40px Pretendard')]); } catch (e) {}
     const W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
@@ -17,15 +17,23 @@
     c.font = `64px ${F1}`; c.fillText('오늘의 미션 완료!', W / 2, y + 130);
     c.font = `32px ${F2}`; c.fillStyle = '#8a7a6a'; c.fillText(new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' }), W / 2, y + 190);
     c.strokeStyle = '#eedcbc'; c.setLineDash([14, 12]); c.lineWidth = 4; c.beginPath(); c.moveTo(x + 60, y + 240); c.lineTo(x + w - 60, y + 240); c.stroke(); c.setLineDash([]);
-    c.fillStyle = '#2a2320'; c.font = `80px ${F1}`; const ls = wrap(c, info.title, w - 140).slice(0, 3);
-    ls.forEach((l, i) => c.fillText(l, W / 2, y + 360 + i * 100));
-    if (info.meta) { c.font = `34px ${F2}`; c.fillStyle = '#8a7a6a'; c.fillText(info.meta, W / 2, y + 360 + ls.length * 100 + 10); }
-    const sy = y + 360 + ls.length * 100 + 250; c.save(); c.translate(W / 2, sy); c.rotate(-.14);
+    c.fillStyle = '#2a2320'; c.font = `80px ${F1}`; let ls = wrap(c, info.title, w - 140).slice(0, 3), lh = 100;
+    // 소감이 있고 제목이 세 줄이면 제목을 조금 작게 해서 한 장에 들어가게
+    if (info.memo && ls.length >= 3) { c.font = `64px ${F1}`; ls = wrap(c, info.title, w - 140).slice(0, 3); lh = 80; }
+    ls.forEach((l, i) => c.fillText(l, W / 2, y + 360 + i * lh));
+    const ty = y + 360 + ls.length * lh;
+    if (info.meta) { c.font = `34px ${F2}`; c.fillStyle = '#8a7a6a'; c.fillText(info.meta, W / 2, ty + 10); }
+    let my = 0;
+    if (info.memo) {
+      c.font = `40px ${F1}`; c.fillStyle = '#5a4a3a'; const ms = wrap(c, `“${info.memo}”`, w - 180).slice(0, 2);
+      ms.forEach((l, i) => c.fillText(l, W / 2, ty + 90 + i * 54)); my = ms.length * 54 + 20;
+    }
+    const sy = ty + (my ? 200 : 250) + my; c.save(); c.translate(W / 2, sy); c.rotate(-.14);
     c.strokeStyle = '#e0941a'; c.fillStyle = 'rgba(255,178,44,.18)'; c.lineWidth = 12; c.beginPath(); c.arc(0, 0, 150, 0, 7); c.fill(); c.stroke();
     c.lineWidth = 4; c.beginPath(); c.arc(0, 0, 122, 0, 7); c.stroke();
     c.fillStyle = '#d9800f'; c.font = `64px ${F1}`; c.fillText('해냈다!', 0, 22); c.restore();
-    const cnt = info.monthCount, gy = sy + 290;
-    c.fillStyle = '#2a2320'; c.font = `40px ${F1}`; c.fillText(`이번 달 새로 해본 일 ${cnt}가지${info.streak > 1 ? ` · ${info.streak}일 연속` : ''}`, W / 2, gy);
+    const cnt = info.monthCount, gy = sy + (my ? 260 : 290);
+    c.fillStyle = '#2a2320'; c.font = `40px ${F1}`; c.fillText(`이번 달 새로 해본 일 ${cnt}가지${info.streak > 1 ? ` · ${info.streak}일 연속` : ''}${info.badges ? ` · 배지 ${info.badges}개` : ''}`, W / 2, gy);
     const per = 10, r = 30, gx = W / 2 - (per - 1) * 39;
     for (let i = 0; i < 20; i++) { const cx = gx + (i % per) * 78, cy = gy + 70 + Math.floor(i / per) * 78; c.beginPath(); c.arc(cx, cy, r, 0, 7); if (i < cnt) { c.fillStyle = '#ffb22c'; c.fill(); } else { c.strokeStyle = '#eedcbc'; c.lineWidth = 4; c.stroke(); } }
     c.fillStyle = '#2a2320'; c.font = `44px ${F1}`; c.fillText('뭐 좀 해볼라꼬?', W / 2, H - 150);

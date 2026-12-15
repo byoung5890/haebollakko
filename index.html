@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>뭐 좀 해볼라꼬? by Yang's Picks</title>
-<meta name="claude:search" content="뭐 좀 해볼라꼬? by Yang's Picks — 심심할 때 큰 노란 버튼 하나로 지금 할 일을 추천해 주는 웹 앱 시제품. 시간과 계절에 맞춰 조건을 자동으로 골라 두고, 마음에 안 들면 이유를 골라 세 번까지 다시 추천받는다. 다녀온 일은 스탬프 카드 이미지로 저장·공유하고 기록을 백업할 수 있다. 크림 바탕에 노란 알약 버튼의 포근한 디자인, 랜덤 활동 추천기.">
+<meta name="claude:search" content="뭐 좀 해볼라꼬? by Yang's Picks — 심심할 때 큰 노란 버튼 하나로 지금 할 일을 추천해 주는 웹 앱 시제품. 시간과 계절에 맞춰 조건을 자동으로 골라 두고, 마음에 안 들면 이유를 골라 세 번까지 다시 추천받는다. 시간(5분부터)·기분·장소·내 위치 날씨를 한 번씩 톡톡 골라 지금 딱 맞는 일을 고른다. 다녀온 일은 한 줄 소감과 함께 기록되고, 연속 일수와 배지를 모으며, 스탬프 카드 이미지로 저장·공유하고 기록을 백업할 수 있다. 크림 바탕에 노란 알약 버튼의 포근한 디자인, 랜덤 활동 추천기.">
 <meta name="description" content="심심할 때 버튼 하나, 지금 할 일 추천">
 <meta name="theme-color" content="#f8efe6">
 <!--PWA-->
@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <!--/PWA-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Chewy&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css">
 <script>document.documentElement.dataset.skin='clay';try{if(localStorage.getItem('nowwhat-skin-v')!=='2'){localStorage.removeItem('nowwhat-skin');localStorage.setItem('nowwhat-skin-v','2')}const k=localStorage.getItem('nowwhat-skin');if(k){if(k==='cream')delete document.documentElement.dataset.skin;else document.documentElement.dataset.skin=k}}catch(e){}</script>
@@ -29,36 +29,58 @@
 
 <main>
   <div id="install" class="install" hidden><span id="installmsg">홈 화면에 추가하면 앱처럼 바로 열 수 있어요.</span><button id="installbtn">홈 화면에 추가</button></div>
-  <section id="res" aria-live="polite"><p class="empty">아래 노란 버튼을 누르면 바로 추천해요.</p></section>
-  <details id="cond"><summary><span id="sum"></span><span class="chg">조건 미세조정 ⚙</span></summary>
-  <p id="auto"></p>
-  <section class="filters" aria-label="조건">
-    <div class="row"><b>오늘 날씨</b><div class="chips" data-k="wx"></div></div>
-    <div class="row"><b>시간</b><div class="chips" data-k="time"></div></div>
-    <div class="row"><b>예산</b><div class="chips" data-k="cost"></div></div>
-    <div class="row"><b>누구랑</b><div class="chips" data-k="who"></div></div>
-    <div class="row"><b>이동 수단</b><div class="chips" data-k="move"></div></div>
-    <div class="row"><b>어디서</b><div class="chips" data-k="place"></div></div>
+  <section id="res" aria-live="polite"><p class="empty">아래 노란 버튼을 누르면 바로 추천해요.</p><div class="peek" aria-hidden="true"><div class="track" id="peek"></div></div></section>
+  <div id="pask" class="pask" hidden><span>🙋 처음이세요? 나이대·성격을 정해 두면 훨씬 잘 맞춰 드려요.</span><button id="paskbtn">30초 설정</button></div>
+  <section id="now" class="filters now" aria-label="지금 상황">
+    <h2>🤔 지금 어때요? <small>톡 한 번씩 고르면 바로 맞춰요</small></h2>
+    <p id="auto"></p>
+    <div class="row"><b>⏰ 시간</b><div class="chips" data-k="time"></div></div>
+    <div class="row"><b>💭 기분</b><div class="chips" data-k="mood"></div></div>
+    <div class="row"><b>📍 어디서</b><div class="chips" data-k="place"></div></div>
+    <div class="row"><b>🌦️ 날씨</b><div class="chips" data-k="wx"></div><div class="wxline"><button id="wxbtn" class="wxbtn">📍 내 위치 날씨로</button><span id="wxmsg" aria-live="polite"></span></div></div>
+  </section>
+  <details id="cond"><summary><span id="sum"></span><span class="chg"><span class="cl">👆 조건 더 보기</span><span class="ar" aria-hidden="true"></span></span></summary>
+  <section class="filters" aria-label="조건 더 보기">
+    <div class="row"><b><i class="ic won" aria-hidden="true"></i> 예산</b><div class="chips" data-k="cost"></div></div>
+    <div class="row"><b>👥 오늘은 누구랑</b><div class="chips" data-k="who"></div></div>
+    <div class="row"><b>🚦 이동 수단</b><div class="chips" data-k="move"></div></div>
+    <div class="row"><b>⚡ 오늘 기운</b><div class="chips" data-k="energy"></div></div>
+    <div class="row"><b>🆕 새로움</b><div class="chips" data-k="fresh"></div></div>
   </section>
   </details>
 
 
-  <section id="log"><h2>이번 달 새로 해본 일</h2><p class="count" id="cnt"></p><ul id="list"></ul><div class="acts" id="stampbtn"><button id="mstamp">이번 달 스탬프 카드 만들기</button></div></section>
-  <section id="skin"><h2>설정</h2><b>배경 색</b><div class="chips" id="skins"></div>
-  <b>기록 백업·복원</b><p style="margin:0 0 8px;font-size:14px;opacity:.8">기록은 이 브라우저에만 저장돼요. 폰을 바꾸거나 캐시를 지우기 전에 백업해 두세요.</p>
-  <div class="acts"><button id="bk">백업 만들기</button><button id="bkf">백업 파일 저장</button><button id="rs">붙여넣은 내용으로 복원</button><label class="btn" style="display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:999px;background:var(--soft);cursor:pointer">파일로 복원<input type="file" id="rsf" accept=".json,application/json" hidden></label></div>
+  <section id="log"><h2>📒 내 기록</h2><div class="stats" id="stats"></div><ul id="list"></ul><div class="acts" id="stampbtn"><button id="mstamp"><i class="ic stamp" aria-hidden="true"></i> 이번 달 스탬프 카드 만들기</button><button id="more" hidden>기록 더 보기</button></div></section>
+  <section id="badges"><h2>🏅 내 배지</h2><p class="count" id="bcnt"></p><div class="blist" id="blist"></div></section>
+  <section id="profile" class="filters prof" aria-label="내 프로필"><h2>🙋 내 프로필 <small>한 번만 정해 두면 추천이 나한테 맞춰져요</small></h2>
+    <div class="row"><b>🎂 내 나이대</b><div class="chips" data-k="age"></div></div>
+    <div class="row"><b>🧑 내 성격</b><div class="chips" data-k="style"></div></div>
+    <div class="row"><b>👥 평소엔 누구랑</b><div class="chips" data-k="pwho"></div></div>
+    <p class="pmsg" id="pmsg" aria-live="polite"></p>
+  </section>
+  <section id="skin"><h2>⚙️ 설정</h2><b>🎨 배경 색</b><div class="chips" id="skins"></div>
+  <b>💾 기록 백업·복원</b><p style="margin:0 0 8px;font-size:14px;opacity:.8">기록은 이 브라우저에만 저장돼요. 폰을 바꾸거나 캐시를 지우기 전에 백업해 두세요.</p>
+  <div class="acts"><button id="bk">📋 백업 만들기</button><button id="bkf">💾 백업 파일 저장</button><button id="rs">📥 붙여넣은 내용으로 복원</button><label class="btn" style="display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:999px;background:var(--soft);cursor:pointer">📂 파일로 복원<input type="file" id="rsf" accept=".json,application/json" hidden></label></div>
   <textarea id="bkt" placeholder="백업 내용이 여기에 나와요. 복원할 때는 백업해 둔 내용을 여기에 붙여 넣으세요." aria-label="백업 내용"></textarea>
   <p id="bkmsg" aria-live="polite"></p></section>
-  <dialog id="dlg"><img id="stampimg" alt="오늘의 미션 완료 카드"><p id="dlgmsg">이미지를 길게 눌러 저장하거나 공유하세요.</p><div class="acts"><button class="pri" id="shr">공유하기</button><button id="dl">이미지 저장</button><button id="cls">닫기</button></div></dialog>
-  <footer>시제품입니다. 날씨는 직접 고르는 방식이며(정식 앱에서는 내 위치 날씨를 자동 반영), 활동 173가지는 직접 만든 예시입니다. 이동 수단은 활동별 거리·짐 속성으로 거르고, 장소 찾기는 네이버·카카오 지도 검색으로 연결됩니다.</footer>
+  <dialog id="dlg">
+    <div id="donebox"><h2 class="big">해냈다! 🎉</h2><p id="donesub" class="donesub"></p><div id="newb"></div>
+      <label class="memo" for="memo"><b>한 줄 소감 <small>(안 써도 돼요)</small></b></label>
+      <input id="memo" maxlength="60" placeholder="예: 생각보다 재밌었다!" enterkeyhint="done" autocomplete="off">
+      <div class="chips" id="memoq"></div>
+      <div class="acts"><button class="pri" id="memook"><i class="ic stamp" aria-hidden="true"></i> 스탬프 받기</button><button id="cls0">닫기</button></div></div>
+    <div id="stampbox" hidden><img id="stampimg" alt="오늘의 미션 완료 카드"><p id="dlgmsg">이미지를 길게 눌러 저장하거나 공유하세요.</p><div class="acts"><button class="pri" id="shr">📤 공유하기</button><button id="dl">🖼️ 이미지 저장</button><button id="cls">닫기</button></div></div>
+  </dialog>
+  <footer>시제품입니다. 날씨는 위치를 허용하면 Open-Meteo 현재 날씨로 맞추고, 아니면 직접 고르는 방식입니다. 활동 191가지(5분짜리 18개 포함)는 직접 만든 예시입니다. 이동 수단은 활동별 거리·짐 속성으로 거르고, 장소 찾기는 네이버·카카오 지도 검색으로 연결됩니다.</footer>
 </main>
-<div class="gobar"><button id="go">해~~~볼라꼬?</button></div>
+<div class="gobar"><button id="go"><span class="gt" aria-label="해~~~볼라꼬?"><i style="--d:0">해</i><i style="--d:1">~</i><i style="--d:2">~</i><i style="--d:3">~</i><i style="--d:4">볼</i><i style="--d:5">라</i><i style="--d:6">꼬</i><i style="--d:7">?</i></span><span class="gs" id="gosub"></span><span class="clk" aria-hidden="true">Click!</span></button></div>
 
 
 <script src="js/recommender.js"></script>
 <script src="js/services/external.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/stamp.js"></script>
+<script src="js/rewards.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

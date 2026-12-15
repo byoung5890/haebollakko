@@ -31,7 +31,7 @@ main{max-width:760px;margin:auto;padding:8px max(16px,env(safe-area-inset-left))
 #cond{margin:14px 0 0;background:var(--card);border-radius:22px;padding:0 16px}
 #cond summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-height:52px;padding:8px 0;cursor:pointer;list-style:none;font-size:15px}
 #cond summary::-webkit-details-marker{display:none}
-#sum{flex:1 1 220px;display:flex;flex-wrap:wrap;gap:4px}#sum i{font-style:normal;background:var(--soft);border-radius:999px;padding:2px 10px;font-size:13px}
+#sum{flex:1 1 220px;display:flex;flex-wrap:wrap;gap:4px}#sum>i{font-style:normal;background:var(--soft);border-radius:999px;padding:2px 10px;font-size:13px}
 .chg{background:var(--acc)!important;color:var(--accink)}
 .chg{flex:none;background:var(--soft);border-radius:999px;padding:6px 14px;font-size:14px}
 #cond[open] .chg::after{content:" ▲"}#cond:not([open]) .chg::after{content:" ▼"}
@@ -84,6 +84,131 @@ dialog p{margin:0 0 10px;font-size:14px;opacity:.8}
 :root[data-skin^=clay] .acts .pri,:root[data-skin^=clay] .chg{background:var(--acc);color:var(--accink)}
 :root[data-skin^=clay] #go{box-shadow:0 7px 0 var(--sh),0 20px 30px -12px var(--drop),inset 0 -8px 14px rgba(0,0,0,.08),inset 0 6px 10px rgba(255,255,255,.55)}
 :root[data-skin^=clay] #go:active{box-shadow:0 2px 0 var(--sh),inset 0 -4px 8px rgba(0,0,0,.08),inset 0 4px 8px rgba(255,255,255,.5)}
-:root[data-skin^=clay] #sum i{background:#fde1d3;color:#3a2e28;box-shadow:inset 0 -2px 4px rgba(190,130,90,.15),inset 0 2px 3px rgba(255,255,255,.9)}
-:root[data-skin^=clay] #sum i:nth-child(3n+2){background:#d8f0e3}:root[data-skin^=clay] #sum i:nth-child(3n){background:#e6defa}
+:root[data-skin^=clay] #sum>i{background:#fde1d3;color:#3a2e28;box-shadow:inset 0 -2px 4px rgba(190,130,90,.15),inset 0 2px 3px rgba(255,255,255,.9)}
+:root[data-skin^=clay] #sum>i:nth-child(3n+2){background:#d8f0e3}:root[data-skin^=clay] #sum>i:nth-child(3n){background:#e6defa}
 :root[data-skin^=clay] #res .meta span{background:#fdeee3;color:#3a2e28}:root[data-skin^=clay] #res .meta span:nth-child(2n){background:#e3f3ea}
+
+/* ---- v12: 지금 어때요?(상황 맞춤) ---- */
+#now{margin:14px 0 0;background:var(--card);border-radius:22px;padding:14px 16px 16px}
+#now h2{font-size:22px;margin:0 0 2px}#now h2 small{font:13px Pretendard,sans-serif;opacity:.7;margin-left:6px}
+#now #auto{margin:0 0 6px}
+.wxline{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px;font-size:13px}
+.wxline span{opacity:.8}.wxline span:empty{display:none}
+.wxbtn{min-height:36px;border:0;border-radius:999px;padding:4px 12px;background:var(--soft);font-size:14px}
+.wxbtn:disabled{opacity:.6}
+#cond summary .chg{margin-left:auto}
+
+/* ---- v12: 기록·배지·소감 ---- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 12px}
+.stats div{background:var(--card);border-radius:18px;padding:10px 6px;text-align:center}
+.stats b{display:block;font:24px/1.1 Jua,sans-serif}.stats span{font-size:12px;opacity:.75}
+.stats .count{grid-column:1/-1;margin:0}
+#log li span:first-child{display:flex;flex-direction:column}
+#log li em{font-style:normal;font-size:13px;opacity:.75}
+#badges{margin-top:28px}#badges h2{font-size:22px}#badges .count{font-size:14px;margin:4px 0 10px}
+.blist{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.badge{background:var(--card);border-radius:18px;padding:10px 6px;text-align:center;opacity:.5}
+.badge.got{opacity:1}
+.badge i{display:block;font-style:normal;font-size:28px;line-height:1.2}
+.badge b{display:block;font-size:13px;margin-top:2px}.badge span{display:block;font-size:11px;opacity:.7;line-height:1.3}
+#donebox .big{font-size:34px;margin:4px 0}
+.donesub{font-size:15px!important;opacity:1!important}
+.newb{background:var(--soft);border-radius:18px;padding:10px;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.newb>b{flex-basis:100%;text-align:center;font-size:15px}
+.newb .badge{flex:0 1 120px;animation:pop .45s ease-out}
+.memo b{display:block;font-size:15px;margin:4px 0 6px}.memo small{font-size:12px;opacity:.7}
+#memo{width:100%;min-height:46px;font:16px Pretendard,sans-serif;border:0;border-radius:14px;padding:10px 12px;background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:8px}
+#memoq{margin-bottom:12px;gap:6px}#memoq button{min-height:38px;padding:4px 12px;font-size:14px}
+:root[data-skin^=clay] #now,:root[data-skin^=clay] .stats div,:root[data-skin^=clay] .badge{box-shadow:0 10px 22px -12px var(--drop),inset 0 -5px 10px var(--lo),inset 0 4px 8px var(--hi)}
+:root[data-skin^=clay] #now{border-radius:30px}
+:root[data-skin^=clay] .wxbtn{background:var(--chip);box-shadow:0 6px 12px -6px var(--drop),inset 0 -3px 6px var(--lo),inset 0 3px 5px var(--hi)}
+:root[data-skin^=clay] .badge.got i{filter:drop-shadow(0 3px 3px var(--drop))}
+#more[hidden],#stampbox[hidden],#donebox[hidden]{display:none!important}
+/* ---- 해~~~볼라꼬? 버튼: 큰 글씨 + 지금 고른 상황 한 줄 ---- */
+#go{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:72px;padding:6px 16px;overflow:hidden}
+#go .gt{line-height:1.05}
+#go .gs{font:600 13px/1.3 Pretendard,sans-serif;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#go .gs b{margin:0 6px;opacity:.5;font-weight:400}
+#go .gs .ic{width:1em;height:1em}
+/* ---- 첫 화면: 큰 손가락 + 흘러가는 추천 예시로 빈자리 채우기 ---- */
+#res .empty{font-size:17px;opacity:.85}
+#res .empty .pt{display:inline-block;font-size:36px;vertical-align:-.25em;margin-right:4px;animation:ypbob 1.4s ease-in-out infinite}
+@keyframes ypbob{0%,100%{transform:translateY(-3px)}50%{transform:translateY(5px)}}
+.peek{overflow:hidden;margin:10px -22px 2px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.peek .track{display:flex;gap:8px;width:max-content;animation:ypslide 48s linear infinite}
+.peek span{flex:none;white-space:nowrap;background:var(--soft);border-radius:999px;padding:6px 14px;font-size:14px}
+:root[data-skin^=clay] .peek span{background:var(--chip);box-shadow:0 5px 10px -6px var(--drop),inset 0 -2px 4px var(--lo),inset 0 2px 4px var(--hi)}
+.peek span:nth-child(3n+2){background:light-dark(#e3f3ea,#2c3a32)}.peek span:nth-child(3n){background:light-dark(#ece5fa,#342f42)}
+@keyframes ypslide{to{transform:translateX(-50%)}}
+#res .empty{line-height:1.5}
+@media (max-width:480px){#res .empty .pt{display:block;margin:0 auto 4px;font-size:34px}}
+/* ---- 조건 묶음 구분: 제목은 진한 라벨, 묶음 사이 점선 ---- */
+.filters{gap:0}
+.filters .row{padding:12px 0 12px;border-top:1.5px dashed var(--line)}
+.filters .row:first-of-type{border-top:0;padding-top:4px}
+.filters .row>b{display:inline-block;font-size:15px;font-weight:800;opacity:1;color:var(--ink);background:var(--soft);border-radius:10px;padding:3px 10px;margin:0 0 9px}
+.filters .row>b small{font-weight:500;opacity:.7;font-size:12px}
+:root[data-skin^=clay] .filters .row>b{background:#f3dcc6;color:#3a2e28;box-shadow:inset 0 -2px 4px rgba(190,130,90,.18),inset 0 2px 3px rgba(255,255,255,.8)}
+/* ---- 추천 제목 번쩍: 형광펜이 그어지고 빛이 한 번 지나가고 반짝이 톡 ---- */
+#res .big.reveal{position:relative}
+#res .big .em{display:inline-block;margin-right:8px;animation:ypemo .6s cubic-bezier(.3,1.6,.5,1) both}
+#res .big .hl{background:linear-gradient(transparent 58%,rgba(255,184,58,.55) 58%,rgba(255,184,58,.55) 92%,transparent 92%) no-repeat 0 0/0% 100%;color:inherit;-webkit-box-decoration-break:clone;box-decoration-break:clone;animation:yphl .55s .25s ease-out forwards}
+#res .big .ttl{background:linear-gradient(100deg,var(--ink) 42%,#ff9f1a 50%,var(--ink) 58%) 0 0/260% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:ypshine 1.1s .5s ease-in-out 1 both,ypshine 1.4s 5s ease-in-out infinite}
+#res .big .spk{position:absolute;width:16px;height:16px;pointer-events:none;opacity:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0c1 6 3 8 10 10-7 2-9 4-10 10-1-6-3-8-10-10 7-2 9-4 10-10z' fill='%23ffb22c'/%3E%3C/svg%3E") center/contain no-repeat;animation:ypspk .9s ease-out forwards}
+#res .big .s1{left:-6px;top:-10px;animation-delay:.55s}
+#res .big .s2{right:6%;top:-14px;width:22px;height:22px;animation-delay:.75s}
+#res .big .s3{right:22%;bottom:-8px;width:12px;height:12px;animation-delay:.95s}
+@keyframes ypemo{0%{transform:scale(0) rotate(-30deg)}100%{transform:none}}
+@keyframes yphl{to{background-size:100% 100%}}
+@keyframes ypshine{0%{background-position:100% 0}100%{background-position:0 0}}
+@keyframes ypspk{0%{opacity:0;transform:scale(.2) rotate(0)}40%{opacity:1;transform:scale(1.2) rotate(45deg)}100%{opacity:0;transform:scale(.6) rotate(90deg)}}
+@media (prefers-reduced-motion:reduce){#res .big .hl{background-size:100% 100%}#res .big .ttl{-webkit-text-fill-color:currentColor;background:none}}
+/* ---- 해~~~볼라꼬? 물결 글자: 한 글자씩 차례로 출렁 ---- */
+#go .gt{display:inline-flex}
+#go .gt i{font-style:normal;display:inline-block;animation:ypwave 1.8s ease-in-out infinite;animation-delay:calc(var(--d) * .1s)}
+@keyframes ypwave{0%,55%,100%{transform:translateY(0)}20%{transform:translateY(-6px)}38%{transform:translateY(2px)}}
+#go .gs.hint{opacity:1;animation:yphint 1.6s ease-in-out infinite}
+@keyframes yphint{0%,100%{opacity:.75}50%{opacity:1}}
+/* ---- 설명 말풍선: 말 걸듯 ---- */
+#res .tip{position:relative;margin:6px 0 18px;padding:12px 16px;border-radius:18px;background:light-dark(#fff4dc,#3a3025);font-size:17px;line-height:1.55;animation:yptip .45s .35s ease-out both}
+#res .tip::before{content:"";position:absolute;left:22px;top:-8px;border:8px solid transparent;border-top:0;border-bottom-color:light-dark(#fff4dc,#3a3025)}
+#res .tip b{display:block;font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:20px;color:light-dark(#d9800f,#ffc25a);margin-bottom:2px}
+:root[data-skin^=clay] #res .tip{box-shadow:inset 0 -3px 6px var(--lo),inset 0 3px 5px var(--hi)}
+@keyframes yptip{0%{opacity:0;transform:translateY(6px) scale(.97)}100%{opacity:1;transform:none}}
+/* ---- 직접 만든 아이콘: 맞는 이모지가 없는 단어용 ---- */
+.ic{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;background:center/contain no-repeat;font-style:normal;flex:none}
+.ic.won{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%23ffcf4a' stroke='%23d9940f' stroke-width='1.5'/%3E%3Cpath d='M6.5 7.5 9 17l3-8 3 8 2.5-9.5M5.5 11h13M5.5 13.8h13' fill='none' stroke='%236b4200' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.ic.stamp{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg transform='rotate(-12 12 12)'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23fff1ec' stroke='%23e0442c' stroke-width='2.2'/%3E%3Ccircle cx='12' cy='12' r='7.2' fill='none' stroke='%23e0442c' stroke-width='1'/%3E%3Cpath d='M8.3 12.2l2.6 2.6 4.9-5.4' fill='none' stroke='%23e0442c' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/g%3E%3C/svg%3E")}
+.sw{display:inline-block;width:1.05em;height:1.05em;border-radius:50%;margin-right:6px;vertical-align:-.15em;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.badge i .ic{width:1em;height:1em;vertical-align:0}
+#go .gs .ic{width:1em;height:1em}
+/* ---- 버튼 오른쪽 "Click!" 스티커: 장난스러운 글씨, 톡톡 눌리는 듯 ---- */
+#go .clk{position:absolute;right:clamp(14px,6%,56px);top:50%;font:400 clamp(20px,5vw,30px)/1 Chewy,Jua,sans-serif;letter-spacing:.5px;color:#fff;-webkit-text-stroke:1.5px #e0761a;paint-order:stroke fill;text-shadow:0 3px 0 #d9800f;transform:translateY(-50%) rotate(-10deg);animation:ypclick 1.2s ease-in-out infinite;pointer-events:none}
+@keyframes ypclick{0%,60%,100%{transform:translateY(-50%) rotate(-10deg) scale(1)}70%{transform:translateY(-45%) rotate(-10deg) scale(.88)}80%{transform:translateY(-50%) rotate(-10deg) scale(1.08)}}
+@media (max-width:420px){#go .clk{right:10px;font-size:19px}#go .gs{max-width:70%}}
+#go .gt{gap:.06em}
+/* ---- "조건 더 보기": 진한 갈색 알약 + 손글씨 굵은 글씨 + 까딱이는 화살표 + 퍼지는 테두리 ---- */
+#cond .chg,:root[data-skin^=clay] #cond .chg{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:999px;background:light-dark(#3a2e28,#ffd98f)!important;color:light-dark(#fff8ec,#2a2320)!important;font:400 18px/1 Jua,Pretendard,sans-serif;box-shadow:0 5px 0 light-dark(#1f1814,#c99a3a),0 10px 18px -8px rgba(60,40,20,.5)}
+#cond .chg::after{content:none!important}
+#cond .chg .ar{display:inline-block;width:10px;height:10px;border-right:3px solid currentColor;border-bottom:3px solid currentColor;transform:rotate(45deg) translateY(-3px)}
+#cond:not([open]) .chg .ar{animation:yparr 1.1s ease-in-out infinite}
+#cond[open] .chg .ar{transform:rotate(-135deg) translate(-2px,-2px)}
+#cond:not([open]) .chg::before{content:"";position:absolute;inset:-4px;border-radius:999px;border:2px solid var(--acc);animation:ypring 1.8s ease-out infinite;pointer-events:none}
+#cond[open] .chg{background:light-dark(#8a7a6a,#6a5a4a)!important}
+#cond[open] .chg .cl::before{content:""}
+#cond summary:active .chg{transform:translateY(3px);box-shadow:0 2px 0 light-dark(#1f1814,#c99a3a)}
+@keyframes yparr{0%,100%{transform:rotate(45deg) translate(-3px,-3px)}50%{transform:rotate(45deg) translate(1px,1px)}}
+@keyframes ypring{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.18,1.4)}}
+/* ---- 내 프로필 ---- */
+#profile{margin-top:28px;background:var(--card);border-radius:22px;padding:14px 16px 8px}
+#profile h2{font-size:22px;margin:0 0 6px}#profile h2 small{font:13px Pretendard,sans-serif;opacity:.7;margin-left:6px}
+:root[data-skin^=clay] #profile{border-radius:30px;box-shadow:0 10px 22px -12px var(--drop),inset 0 -5px 10px var(--lo),inset 0 4px 8px var(--hi)}
+.pmsg{font-size:14px;margin:0 0 8px;color:light-dark(#2f7a4d,#8fd6a8)}.pmsg:empty{display:none}
+.pask{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:14px 0 0;padding:10px 14px;border-radius:18px;background:light-dark(#e3f3ea,#2c3a32);font-size:15px}.pask[hidden]{display:none}
+.pask button{min-height:40px;border:0;border-radius:999px;padding:6px 16px;background:light-dark(#3a2e28,#ffd98f);color:light-dark(#fff8ec,#2a2320);font:400 16px Jua,sans-serif}
+/* ---- 조건 더 보기: 움직임 줄이기(운영자 요청) — 강조 색·글씨는 그대로, 화살표·테두리 애니메이션 끔 ---- */
+#cond:not([open]) .chg .ar{animation:none;transform:rotate(45deg) translate(-2px,-2px)}
+#cond:not([open]) .chg::before{animation:none;opacity:.9;transform:none}
+/* ---- Click!: 움직임 최소(운영자 요청) — 4초에 한 번 살짝만 ---- */
+#go .clk{animation:ypclick2 4s ease-in-out infinite}
+@keyframes ypclick2{0%,90%,100%{transform:translateY(-50%) rotate(-10deg) scale(1)}95%{transform:translateY(-50%) rotate(-10deg) scale(1.06)}}
