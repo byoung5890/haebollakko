@@ -22,9 +22,9 @@
   function context(log, A, st) {
     const byId = new Map(A.map(a => [a.id, a])), byT = new Map(A.map(a => [a.title, a]));
     const acts = log.map(z => byId.get(z.i) || byT.get(z.t)).filter(Boolean);
-    const months = {}; log.forEach(z => { const k = (z.d.match(/\d+/g) || []).slice(0, 2).join('-'); (months[k] = months[k] || new Set()).add(z.t); });
+    const months = {}; log.forEach(z => { const k = (z.d.match(/\d+/g) || []).slice(0, 2).join('-'); (months[k] = months[k] || new Set()).add(z.i || z.t); });
     const weekend = cnt(log, z => { const n = st.dayNo(z.d); if (isNaN(n)) return false; const w = new Date(n * 864e5).getUTCDay(); return w === 0 || w === 6; });
-    return { log, acts, kinds: new Set(log.map(z => z.t)).size, cats: new Set(acts.map(a => a.category)).size, best: st.best(), weekend, monthMax: Math.max(0, ...Object.values(months).map(s => s.size)) };
+    return { log, acts, kinds: new Set(log.map(z => z.i || z.t)).size, cats: new Set(acts.map(a => a.category)).size, best: st.best(), weekend, monthMax: Math.max(0, ...Object.values(months).map(s => s.size)) };
   }
 
   // 반환: [{ id, icon, name, how, got }]

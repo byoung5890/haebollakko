@@ -272,7 +272,8 @@ dialog p{margin:0 0 10px;font-size:14px;opacity:.8}
   <b>💾 기록 백업·복원</b><p style="margin:0 0 8px;font-size:14px;opacity:.8">기록은 이 브라우저에만 저장돼요. 폰을 바꾸거나 캐시를 지우기 전에 백업해 두세요.</p>
   <div class="acts"><button id="bk">📋 백업 만들기</button><button id="bkf">💾 백업 파일 저장</button><button id="rs">📥 붙여넣은 내용으로 복원</button><label class="btn" style="display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:999px;background:var(--soft);cursor:pointer">📂 파일로 복원<input type="file" id="rsf" accept=".json,application/json" hidden></label></div>
   <textarea id="bkt" placeholder="백업 내용이 여기에 나와요. 복원할 때는 백업해 둔 내용을 여기에 붙여 넣으세요." aria-label="백업 내용"></textarea>
-  <p id="bkmsg" aria-live="polite"></p></section>
+  <p id="bkmsg" aria-live="polite"></p>
+  <b>📊 사용 기록</b><p id="evsum" style="margin:0 0 8px;font-size:14px;opacity:.85"></p></section>
   <dialog id="dlg">
     <div id="donebox"><h2 class="big">해냈다! 🎉</h2><p id="donesub" class="donesub"></p><div id="newb"></div>
       <label class="memo" for="memo"><b>한 줄 소감 <small>(안 써도 돼요)</small></b></label>
@@ -329,7 +330,7 @@ dialog p{margin:0 0 10px;font-size:14px;opacity:.8}
   };
   const DATE = /데이트|야경|노을|사진|전시|공방|카페|찻집|산책|영화|맛집|브런치|꽃|드라이브/;
   const WHO_W = { pair: a => (['놀이·체험', '운동', '맛집·카페'].includes(a.category) ? 2 : 1), couple: a => (DATE.test(a.title) || ['맛집·카페', '문화·배움'].includes(a.category) ? 2.5 : 1), parents: a => (['자연·산책', '맛집·카페', '문화·배움'].includes(a.category) ? 2 : 1), toddler: a => (a.kidAge === 'toddler' ? 3 : a.locationType === 'home' || a.category === '아이' ? 2 : 1), kids: a => (a.kidAge === 'toddler' ? 0.3 : a.kidAge === 'school' ? 1.5 : 1) };
-  const weight = (a, S, done) => (AGE_W[S.age] ? AGE_W[S.age](a) : 1) * (WHO_W[S.who] ? WHO_W[S.who](a) : 1) * (S.cost === 'save' && won(a) === 0 ? 3 : 1) * (ENERGY_W[S.energy] ? ENERGY_W[S.energy](a) : 1) * (S.style && STYLE[S.style] && STYLE[S.style](a) ? 3 : 1) * (S.energy === 'high' && (a.category === '운동' || MOOD.active(a)) ? 2 : 1) * (S.fresh === 'new' && done && done.has(a.title) ? 0.15 : 1);
+  const weight = (a, S, done) => (AGE_W[S.age] ? AGE_W[S.age](a) : 1) * (WHO_W[S.who] ? WHO_W[S.who](a) : 1) * (S.cost === 'save' && won(a) === 0 ? 3 : 1) * (ENERGY_W[S.energy] ? ENERGY_W[S.energy](a) : 1) * (S.style && STYLE[S.style] && STYLE[S.style](a) ? 3 : 1) * (S.energy === 'high' && (a.category === '운동' || MOOD.active(a)) ? 2 : 1) * (S.fresh === 'new' && done && (done.has(a.id) || done.has(a.title)) ? 0.15 : 1);
   const pickW = (p, S, done) => { const w = p.map(a => weight(a, S, done)); let r = Math.random() * w.reduce((x, y) => x + y, 0); for (let i = 0; i < p.length; i++) { r -= w[i]; if (r < 0) return p[i]; } return p[p.length - 1]; };
 
   // 조건 하나하나
@@ -373,7 +374,7 @@ dialog p{margin:0 0 10px;font-size:14px;opacity:.8}
   const filter = (acts, S) => acts.filter(a => weatherOk(a, S) && moveOk(a, S) && timeOk(a, S) && costOk(a, S) && whoOk(a, S) && placeOk(a, S) && moodOk(a, S) && energyOk(a, S));
 
   // 다음 추천 하나 고르기: 거절 사유 반영, 이미 본 것 피하기
-  // done: 이미 해 본 활동 이름 Set (새로움 '안 해본 것 위주'에 사용)
+  // done: 이미 해 본 활동 번호·이름 Set (새로움 '안 해본 것 위주'에 사용)
   function next(acts, S, ban, seen, done) {
     const base = filter(acts, S);
     if (!base.length) return null;
@@ -485,37 +486,63 @@ dialog p{margin:0 0 10px;font-size:14px;opacity:.8}
 <script>
 // 기록·조건·배경색 저장 (지금은 브라우저 localStorage). 나중에 서버 저장으로 바꿀 때 이 파일만 고친다.
 (function (YP) {
-  const K = { profile: 'nowwhat-profile', log: 'nowwhat-log', filters: 'nowwhat-f', skin: 'nowwhat-skin', wx: 'nowwhat-wx' };
+  const K = { profile: 'nowwhat-profile', log: 'nowwhat-log', filters: 'nowwhat-f', skin: 'nowwhat-skin', wx: 'nowwhat-wx', ev: 'nowwhat-ev' };
   const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
   const set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  const today = () => new Date().toLocaleDateString('ko-KR');
+  // 날짜는 폰 언어와 상관없이 '2026-12-15' 형식으로 저장 (v34~). 화면에는 '2026. 12. 15.'로 보여 줌
+  const p2 = n => String(n).padStart(2, '0');
+  const isoOf = dt => `${dt.getFullYear()}-${p2(dt.getMonth() + 1)}-${p2(dt.getDate())}`;
+  const today = () => isoOf(new Date());
+  // 예전 형식('2026. 12. 15.' 등 숫자 셋)도 '2026-12-15'로 바꿈. 못 읽으면 그대로
+  const iso = d => { const p = String(d || '').match(/\d+/g); return p && p.length >= 3 && p[0].length === 4 ? `${p[0]}-${p2(+p[1])}-${p2(+p[2])}` : String(d || ''); };
+  const show = d => { const p = String(d || '').match(/\d+/g); return p && p.length >= 3 ? `${+p[0]}. ${+p[1]}. ${+p[2]}.` : String(d || ''); };
 
   let log = get(K.log, []);
+  // 옛 기록 날짜 바꾸기(한 번만, 바뀐 게 있을 때만 저장)
+  { let ch = false; log.forEach(z => { if (z && typeof z.d === 'string') { const n = iso(z.d); if (n !== z.d) { z.d = n; ch = true; } } }); if (ch) set(K.log, log.slice(0, 500)); }
   const ym = d => { const p = (d || '').match(/\d+/g); return p ? +p[0] * 100 + +p[1] : 0; };
-  // '2026. 12. 15.' → 날짜 번호(일 단위)
+  // '2026-12-15' → 날짜 번호(일 단위)
   const dayNo = d => { const p = (d || '').match(/\d+/g); return p ? Math.round(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 864e5) : NaN; };
   const save = () => set(K.log, log.slice(0, 500));
+  // 같은 활동인지: 활동 번호(i) 우선, 없으면 이름
+  const key = z => z.i || z.t;
+
+  // 사용 기록(가족 테스트용): 추천을 보여 줌·다른 거(이유)·골라 봄·지도/유튜브 누름·다녀왔어요·맞는 게 없음
+  // 항목 { at:'2026-12-15T14:03', e, i(활동 번호), r(이유), c(그때 조건 요약) }. 폰 안에만 저장, 최근 3000개
+  let ev = get(K.ev, []);
+  const stamp = () => { const n = new Date(); return `${isoOf(n)}T${p2(n.getHours())}:${p2(n.getMinutes())}`; };
 
   const api = {
-    today,
+    today, iso, show, key,
     getLog: () => log,
     // 기록 한 줄: t 활동 이름, d 날짜, i 활동 id, m 한 줄 소감(선택)
     addLog(a) { const e = { t: a.title, d: today() }; if (a.id) e.i = a.id; log.unshift(e); save(); return e; },
+    // 옛 기록에 활동 번호가 없으면 이름으로 찾아 채움(활동 이름을 고쳐도 기록이 이어지게)
+    fillIds(A) { const byT = new Map(A.map(a => [a.title, a.id])); let ch = false; log.forEach(z => { if (!z.i && byT.has(z.t)) { z.i = byT.get(z.t); ch = true; } }); if (ch) save(); },
+    // 해 본 활동(번호·이름 둘 다 넣어 둠)
+    doneSet() { const s = new Set(); log.forEach(z => { if (z.i) s.add(z.i); s.add(z.t); }); return s; },
     setMemo(e, memo) { const m = String(memo || '').trim().slice(0, 60); if (m) e.m = m; else delete e.m; save(); },
     monthLog() { const n = new Date(), k = n.getFullYear() * 100 + n.getMonth() + 1; return log.filter(x => ym(x.d) === k); },
     best() { const ns = [...new Set(log.map(z => dayNo(z.d)))].filter(n => !isNaN(n)).sort((a, b) => a - b); let b = 0, c = 0; ns.forEach((n, i) => { c = i && n === ns[i - 1] + 1 ? c + 1 : 1; if (c > b) b = c; }); return b; },
     dayNo,
-    streak() { const days = new Set(log.map(z => z.d)); let n = 0; const d = new Date(); while (days.has(d.toLocaleDateString('ko-KR'))) { n++; d.setDate(d.getDate() - 1); } return n; },
-    backup: () => JSON.stringify({ app: 'nowwhat', v: 2, saved: new Date().toISOString(), log }, null, 1),
+    streak() { const days = new Set(log.map(z => z.d)); let n = 0; const d = new Date(); while (days.has(isoOf(d))) { n++; d.setDate(d.getDate() - 1); } return n; },
+    backup: () => JSON.stringify({ app: 'nowwhat', v: 3, saved: new Date().toISOString(), log, events: ev }, null, 1),
+    // 사용 기록 한 줄 남기기
+    track(e, a, extra) { const x = { at: stamp(), e }; if (a && a.id) x.i = a.id; if (extra) Object.assign(x, extra); ev.push(x); if (ev.length > 3000) ev = ev.slice(-3000); set(K.ev, ev); },
+    getEvents: () => ev,
     // 백업 합치기: 같은 날 같은 활동은 건너뜀. 반환: 추가된 개수 (형식 오류면 예외)
     restore(txt) {
       const o = JSON.parse(txt), arr = Array.isArray(o) ? o : o.log;
       if (!Array.isArray(arr)) throw new Error('format');
-      const key = z => z.t + '|' + z.d, have = new Set(log.map(key)); let add = 0;
+      const k2 = z => key(z) + '|' + z.d, have = new Set(log.map(k2)); let add = 0;
       arr.filter(z => z && typeof z.t === 'string' && typeof z.d === 'string').forEach(z => {
-        if (!have.has(key(z))) { const e = { t: z.t, d: z.d }; if (typeof z.i === 'string') e.i = z.i; if (typeof z.m === 'string') e.m = z.m.slice(0, 60); log.push(e); have.add(key(z)); add++; }
+        const e = { t: z.t, d: iso(z.d) }; if (typeof z.i === 'string') e.i = z.i; if (typeof z.m === 'string') e.m = z.m.slice(0, 60);
+        if (!have.has(k2(e))) { log.push(e); have.add(k2(e)); add++; }
       });
-      log.sort((a, b) => dayNo(b.d) - dayNo(a.d)); save(); return add;
+      log.sort((a, b) => dayNo(b.d) - dayNo(a.d)); save();
+      // 사용 기록도 합치기(같은 시각·같은 일은 건너뜀)
+      if (Array.isArray(o.events)) { const ek = x => x.at + x.e + (x.i || ''), eh = new Set(ev.map(ek)); o.events.filter(x => x && typeof x.at === 'string' && typeof x.e === 'string' && !eh.has(ek(x))).forEach(x => { ev.push(x); eh.add(ek(x)); }); ev.sort((a, b) => a.at < b.at ? -1 : 1); if (ev.length > 3000) ev = ev.slice(-3000); set(K.ev, ev); }
+      return add;
     },
     // 내 프로필: 한 번 정해 두는 나이대·성격·평소 누구랑. null이면 아직 안 정함
     getProfile: () => get(K.profile, null),
@@ -627,9 +654,9 @@ dialog p{margin:0 0 10px;font-size:14px;opacity:.8}
   function context(log, A, st) {
     const byId = new Map(A.map(a => [a.id, a])), byT = new Map(A.map(a => [a.title, a]));
     const acts = log.map(z => byId.get(z.i) || byT.get(z.t)).filter(Boolean);
-    const months = {}; log.forEach(z => { const k = (z.d.match(/\d+/g) || []).slice(0, 2).join('-'); (months[k] = months[k] || new Set()).add(z.t); });
+    const months = {}; log.forEach(z => { const k = (z.d.match(/\d+/g) || []).slice(0, 2).join('-'); (months[k] = months[k] || new Set()).add(z.i || z.t); });
     const weekend = cnt(log, z => { const n = st.dayNo(z.d); if (isNaN(n)) return false; const w = new Date(n * 864e5).getUTCDay(); return w === 0 || w === 6; });
-    return { log, acts, kinds: new Set(log.map(z => z.t)).size, cats: new Set(acts.map(a => a.category)).size, best: st.best(), weekend, monthMax: Math.max(0, ...Object.values(months).map(s => s.size)) };
+    return { log, acts, kinds: new Set(log.map(z => z.i || z.t)).size, cats: new Set(acts.map(a => a.category)).size, best: st.best(), weekend, monthMax: Math.max(0, ...Object.values(months).map(s => s.size)) };
   }
 
   // 반환: [{ id, icon, name, how, got }]
@@ -657,6 +684,9 @@ dialog p{margin:0 0 10px;font-size:14px;opacity:.8}
   }
   let A = [];
   try { A = await loadActivities(); } catch (e) { $('#res').innerHTML = '<p class="none">활동 목록을 불러오지 못했어요. 새로고침해 주세요.</p>'; return; }
+  st.fillIds(A);
+  // 사용 기록에 남길 조건 요약(시간·기분·어디서·날씨·누구랑·예산)
+  const cond = () => [S.time, S.mood, S.place, S.wx, S.who, S.cost].join('/');
 
   // 활동 이름에 맞는 이모지(단어 우선, 없으면 분류)
   const KW = [[/보드게임|윷놀이/, '🎲'], [/레고|블록/, '🧱'], [/유통기한/, '🥫'], [/카페|커피|차 한 잔/, '☕'], [/책|서점|도서관|읽/, '📚'], [/노래|코인/, '🎤'], [/요리|레시피|라면|냉장고/, '🍳'], [/빵|쿠키|굽/, '🍞'], [/영화|다큐/, '🎬'], [/자전거|따릉이/, '🚲'], [/사진|사진관/, '📷'], [/등산|산 /, '⛰️'], [/캠핑/, '⛺'], [/바다|해변/, '🌊'], [/강|한강|호수/, '🏞️'], [/공원|숲|나무/, '🌳'], [/산책|걷|한 바퀴|골목|다른 길|정거장/, '🚶'], [/그림|그리/, '🎨'], [/전시|미술관|박물관/, '🖼️'], [/시장|마트|쇼핑/, '🛒'], [/정리|청소|빨기/, '🧹'], [/스트레칭|요가|명상|호흡/, '🧘'], [/보드게임|윷놀이|게임/, '🎲'], [/수영/, '🏊'], [/볼링/, '🎳'], [/헬스|플랭크|스쿼트|홈트|점프|계단/, '💪'], [/편지|메모|쓰기|적기/, '✍️'], [/통화|메시지|안부/, '💬'], [/음악|노래 한 곡|춤/, '🎵'], [/화분|식물/, '🪴'], [/영어|강의|단어/, '📝']];
@@ -775,26 +805,28 @@ dialog p{margin:0 0 10px;font-size:14px;opacity:.8}
     <div class="acts">${actionLinks(a)}<button id="done">다녀왔어요! 🎉</button>${mode === 'pick' || left <= 0 ? '' : `<button id="again">🔄 다른 거 볼래요 (${left}번 남음)</button>`}</div>
     ${left <= 0 && mode !== 'pick' && seen.length > 1 ? `<div class="why"><b>세 번 다 돌렸어요. 본 것 중에 하나만 골라 볼까요?</b><div class="chips" id="seen">${seen.map((x, i) => `<button data-i="${i}">${esc(x.title)}</button>`).join('')}</div></div>` : ''}
     ${mode === 'pick' ? '<p class="left">좋아요, 이걸로 가요. 새로 돌리려면 조건을 바꿔 보세요.</p>' : ''}`;
+    r.querySelectorAll('.acts a').forEach(l => { l.addEventListener('click', () => st.track('open', a, { r: /youtube/.test(l.href) ? 'yt' : /kakao/.test(l.href) ? 'kakao' : 'naver' })); });
     const ag = $('#again');
     if (ag) ag.onclick = () => {
       ag.remove(); const w = document.createElement('div'); w.className = 'why';
       w.innerHTML = `<b>어떤 점이 안 끌려요?</b><div class="chips">${WHY.map(([v, l]) => `<button data-v="${v}">${l}</button>`).join('')}</div>`;
       r.appendChild(w);
-      w.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.v !== 'meh') ban[b.dataset.v] = 1; tries++; go(true); };
+      w.onclick = e => { const b = e.target.closest('button'); if (!b) return; st.track('skip', a, { r: b.dataset.v }); if (b.dataset.v !== 'meh') ban[b.dataset.v] = 1; tries++; go(true); };
     };
-    const sv = $('#seen'); if (sv) sv.onclick = e => { const b = e.target.closest('button'); if (b) card(seen[+b.dataset.i], 'pick'); };
+    const sv = $('#seen'); if (sv) sv.onclick = e => { const b = e.target.closest('button'); if (b) { st.track('pick', seen[+b.dataset.i]); card(seen[+b.dataset.i], 'pick'); } };
     $('#done').onclick = () => {
       const before = rewards.gotIds(rewards.badges(st.getLog(), A, st));
+      st.track('done', a);
       const e = st.addLog(a), now = rewards.badges(st.getLog(), A, st), fresh = now.filter(b => b.got && !before.has(b.id));
       draw(); $('#done').textContent = '기록했어요'; $('#done').disabled = true; openDone(a, e, fresh);
     };
   }
 
   function fallback(r) {
-    const alt = rec.relax(A, S);
+    const alt = rec.relax(A, S); st.track('none', null, { c: cond(), r: alt ? alt.name : '' });
     if (!alt) { r.innerHTML = '<p class="none">조건에 맞는 게 없어요. "지금 어때요?"에서 하나를 바꿔 보세요.</p>'; return; }
     r.innerHTML = `<p style="margin:0">딱 맞는 조건은 없지만, 이건 어때요?</p><p class="left" style="margin:4px 0 10px">${alt.name} 조건 하나만 풀어서 찾았어요.</p><div class="chips" id="alt">${alt.items.map((a, i) => `<button data-i="${i}">${esc(a.title)}</button>`).join('')}</div>`;
-    $('#alt').onclick = e => { const b = e.target.closest('button'); if (b) { const a = alt.items[+b.dataset.i]; seen.push(a); card(a, 'pick'); } };
+    $('#alt').onclick = e => { const b = e.target.closest('button'); if (b) { const a = alt.items[+b.dataset.i]; seen.push(a); st.track('pick', a, { c: cond(), r: 'alt' }); card(a, 'pick'); } };
   }
 
   function go(re) {
@@ -805,25 +837,33 @@ dialog p{margin:0 0 10px;font-size:14px;opacity:.8}
       if (seen.length && tries >= MAX) { card(seen[seen.length - 1]); return; }
       if (seen.length) tries++;
     }
-    const a = rec.next(A, S, ban, seen, new Set(st.getLog().map(z => z.t)));
+    const a = rec.next(A, S, ban, seen, st.doneSet());
     if (!a) { fallback(r); return; }
-    seen.push(a); shuffleFx(r, () => card(a));
+    seen.push(a); st.track('show', a, { c: cond() }); shuffleFx(r, () => card(a));
   }
 
   // ---- 기록·배지 ----
   let showAll = false;
   function draw() {
-    const log = st.getLog(), m = st.monthLog(), n = new Set(m.map(x => x.t)).size, s = st.streak(), best = st.best();
+    const log = st.getLog(), m = st.monthLog(), n = new Set(m.map(st.key)).size, s = st.streak(), best = st.best();
     const bs = rewards.badges(log, A, st), got = bs.filter(b => b.got).length;
     $('#stats').innerHTML = log.length ? [[`${n}가지`, '📅 이번 달'], [`${s}일`, '🔥 연속 기록'], [`${best}일`, '🏆 최고 연속'], [`${got}개`, '🏅 배지']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')
       : '<p class="count">📝 아직 기록이 없어요. 다녀오면 "다녀왔어요"를 눌러 보세요.</p>';
     const rows = showAll ? log.slice(0, 100) : log.slice(0, 10);
-    $('#list').innerHTML = rows.map(x => `<li><span>${esc(x.t)}${x.m ? `<em>“${esc(x.m)}”</em>` : ''}</span><span>${esc(x.d)}</span></li>`).join('');
+    $('#list').innerHTML = rows.map(x => `<li><span>${esc(x.t)}${x.m ? `<em>“${esc(x.m)}”</em>` : ''}</span><span>${esc(st.show(x.d))}</span></li>`).join('');
     const more = $('#more'); more.hidden = log.length <= 10; more.textContent = showAll ? '접기' : `기록 더 보기 (${log.length}개)`;
     $('#bcnt').textContent = `${bs.length}개 중 ${got}개 모았어요.`;
     $('#blist').innerHTML = bs.map(b => `<div class="badge${b.got ? ' got' : ''}" title="${esc(b.how)}"><i>${b.got ? b.icon : '🔒'}</i><b>${esc(b.name)}</b><span>${esc(b.how)}</span></div>`).join('');
   }
   $('#more').onclick = () => { showAll = !showAll; draw(); };
+  // 설정의 사용 기록 요약: 가족 테스트 때 추천이 얼마나 맞았는지 보는 숫자. 자세한 건 백업 파일(events)에
+  function drawEv() {
+    const el = $('#evsum'); if (!el) return;
+    const ev = st.getEvents(), c = e => ev.filter(x => x.e === e).length, sh = c('show'), dn = c('done');
+    el.textContent = sh ? `지금까지 추천 ${sh}번 · 다른 거 ${c('skip')}번 · 지도·유튜브 ${c('open')}번 · 다녀왔어요 ${dn}번 (추천 ${Math.round(dn / sh * 100)}%를 실제로 했어요). 이 기록은 폰 안에만 있고, 백업 파일에 함께 들어가요.`
+      : '추천을 받으면 여기에 횟수가 쌓여요. 폰 안에만 저장되고, 백업 파일에 함께 들어가요.';
+  }
+  { const tr = st.track; st.track = (...x) => { tr(...x); drawEv(); }; } drawEv();
 
   // ---- 다녀왔어요: 축하 + 새 배지 + 한 줄 소감 → 스탬프 ----
   const QUICK = ['😆 재밌었다', '😌 개운하다', '🔁 또 할래', '😕 생각보다 별로'];
@@ -833,7 +873,7 @@ dialog p{margin:0 0 10px;font-size:14px;opacity:.8}
   function openDone(a, e, fresh) {
     const m = st.monthLog(), s = st.streak();
     $('#donebox').hidden = false; $('#stampbox').hidden = true;
-    $('#donesub').textContent = `이번 달 ${new Set(m.map(z => z.t)).size}가지째${s > 1 ? ` · ${s}일 연속!` : ''}`;
+    $('#donesub').textContent = `이번 달 ${new Set(m.map(st.key)).size}가지째${s > 1 ? ` · ${s}일 연속!` : ''}`;
     $('#newb').innerHTML = fresh.length ? `<div class="newb"><b>새 배지를 받았어요!</b>${fresh.map(b => `<div class="badge got"><i>${b.icon}</i><b>${esc(b.name)}</b><span>${esc(b.how)}</span></div>`).join('')}</div>` : '';
     const inp = $('#memo'); inp.value = '';
     $('#memoq').innerHTML = QUICK.map(q => `<button type="button">${q}</button>`).join('');
@@ -849,9 +889,9 @@ dialog p{margin:0 0 10px;font-size:14px;opacity:.8}
   const dlgMsg = t => { $('#dlgmsg').textContent = t; };
   async function openStamp(a, memo) {
     const m = st.monthLog(), title = a ? a.title : (m[0] ? m[0].t : '이번 달도 뭐 좀 해볼라꼬?');
-    const act = a || A.find(z => z.title === title);
+    const act = a || (m[0] && A.find(z => z.id === m[0].i)) || A.find(z => z.title === title);
     const got = rewards.badges(st.getLog(), A, st).filter(b => b.got).length;
-    const cv = await stamp.render({ title, meta: act ? metaOf(act) : '', memo: a ? memo : (m[0] && m[0].m), monthCount: new Set(m.map(z => z.t)).size, streak: st.streak(), badges: got });
+    const cv = await stamp.render({ title, meta: act ? metaOf(act) : '', memo: a ? memo : (m[0] && m[0].m), monthCount: new Set(m.map(st.key)).size, streak: st.streak(), badges: got });
     $('#donebox').hidden = true; $('#stampbox').hidden = false;
     $('#stampimg').src = cv.toDataURL('image/png');
     dlgMsg('이미지를 길게 눌러 저장하거나, 아래 버튼으로 공유하세요.');
@@ -885,7 +925,7 @@ dialog p{margin:0 0 10px;font-size:14px;opacity:.8}
       catch (e) { msg(`기록 ${st.getLog().length}개 백업 내용을 위 칸에 만들었어요. 전체 선택해서 복사해 두세요.`); }
     };
     $('#bkf').onclick = async () => {
-      const name = `뭐좀해볼라꼬_기록백업_${new Date().toLocaleDateString('ko-KR').replace(/\.\s?/g, '-').replace(/-$/, '')}.json`;
+      const name = `뭐좀해볼라꼬_기록백업_${st.today()}.json`;
       const r = await files.save(name, st.backup());
       msg(r === 'saved' ? '백업 파일을 저장했어요.' : r === 'declined' ? '저장을 취소했어요.' : '여기서는 파일 저장이 안 돼요. "백업 만들기"로 복사해 두세요.');
     };

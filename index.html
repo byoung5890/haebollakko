@@ -62,7 +62,8 @@
   <b>💾 기록 백업·복원</b><p style="margin:0 0 8px;font-size:14px;opacity:.8">기록은 이 브라우저에만 저장돼요. 폰을 바꾸거나 캐시를 지우기 전에 백업해 두세요.</p>
   <div class="acts"><button id="bk">📋 백업 만들기</button><button id="bkf">💾 백업 파일 저장</button><button id="rs">📥 붙여넣은 내용으로 복원</button><label class="btn" style="display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:999px;background:var(--soft);cursor:pointer">📂 파일로 복원<input type="file" id="rsf" accept=".json,application/json" hidden></label></div>
   <textarea id="bkt" placeholder="백업 내용이 여기에 나와요. 복원할 때는 백업해 둔 내용을 여기에 붙여 넣으세요." aria-label="백업 내용"></textarea>
-  <p id="bkmsg" aria-live="polite"></p></section>
+  <p id="bkmsg" aria-live="polite"></p>
+  <b>📊 사용 기록</b><p id="evsum" style="margin:0 0 8px;font-size:14px;opacity:.85"></p></section>
   <dialog id="dlg">
     <div id="donebox"><h2 class="big">해냈다! 🎉</h2><p id="donesub" class="donesub"></p><div id="newb"></div>
       <label class="memo" for="memo"><b>한 줄 소감 <small>(안 써도 돼요)</small></b></label>

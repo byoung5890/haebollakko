@@ -12,6 +12,9 @@
   }
   let A = [];
   try { A = await loadActivities(); } catch (e) { $('#res').innerHTML = '<p class="none">활동 목록을 불러오지 못했어요. 새로고침해 주세요.</p>'; return; }
+  st.fillIds(A);
+  // 사용 기록에 남길 조건 요약(시간·기분·어디서·날씨·누구랑·예산)
+  const cond = () => [S.time, S.mood, S.place, S.wx, S.who, S.cost].join('/');
 
   // 활동 이름에 맞는 이모지(단어 우선, 없으면 분류)
   const KW = [[/보드게임|윷놀이/, '🎲'], [/레고|블록/, '🧱'], [/유통기한/, '🥫'], [/카페|커피|차 한 잔/, '☕'], [/책|서점|도서관|읽/, '📚'], [/노래|코인/, '🎤'], [/요리|레시피|라면|냉장고/, '🍳'], [/빵|쿠키|굽/, '🍞'], [/영화|다큐/, '🎬'], [/자전거|따릉이/, '🚲'], [/사진|사진관/, '📷'], [/등산|산 /, '⛰️'], [/캠핑/, '⛺'], [/바다|해변/, '🌊'], [/강|한강|호수/, '🏞️'], [/공원|숲|나무/, '🌳'], [/산책|걷|한 바퀴|골목|다른 길|정거장/, '🚶'], [/그림|그리/, '🎨'], [/전시|미술관|박물관/, '🖼️'], [/시장|마트|쇼핑/, '🛒'], [/정리|청소|빨기/, '🧹'], [/스트레칭|요가|명상|호흡/, '🧘'], [/보드게임|윷놀이|게임/, '🎲'], [/수영/, '🏊'], [/볼링/, '🎳'], [/헬스|플랭크|스쿼트|홈트|점프|계단/, '💪'], [/편지|메모|쓰기|적기/, '✍️'], [/통화|메시지|안부/, '💬'], [/음악|노래 한 곡|춤/, '🎵'], [/화분|식물/, '🪴'], [/영어|강의|단어/, '📝']];
@@ -130,26 +133,28 @@
     <div class="acts">${actionLinks(a)}<button id="done">다녀왔어요! 🎉</button>${mode === 'pick' || left <= 0 ? '' : `<button id="again">🔄 다른 거 볼래요 (${left}번 남음)</button>`}</div>
     ${left <= 0 && mode !== 'pick' && seen.length > 1 ? `<div class="why"><b>세 번 다 돌렸어요. 본 것 중에 하나만 골라 볼까요?</b><div class="chips" id="seen">${seen.map((x, i) => `<button data-i="${i}">${esc(x.title)}</button>`).join('')}</div></div>` : ''}
     ${mode === 'pick' ? '<p class="left">좋아요, 이걸로 가요. 새로 돌리려면 조건을 바꿔 보세요.</p>' : ''}`;
+    r.querySelectorAll('.acts a').forEach(l => { l.addEventListener('click', () => st.track('open', a, { r: /youtube/.test(l.href) ? 'yt' : /kakao/.test(l.href) ? 'kakao' : 'naver' })); });
     const ag = $('#again');
     if (ag) ag.onclick = () => {
       ag.remove(); const w = document.createElement('div'); w.className = 'why';
       w.innerHTML = `<b>어떤 점이 안 끌려요?</b><div class="chips">${WHY.map(([v, l]) => `<button data-v="${v}">${l}</button>`).join('')}</div>`;
       r.appendChild(w);
-      w.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.v !== 'meh') ban[b.dataset.v] = 1; tries++; go(true); };
+      w.onclick = e => { const b = e.target.closest('button'); if (!b) return; st.track('skip', a, { r: b.dataset.v }); if (b.dataset.v !== 'meh') ban[b.dataset.v] = 1; tries++; go(true); };
     };
-    const sv = $('#seen'); if (sv) sv.onclick = e => { const b = e.target.closest('button'); if (b) card(seen[+b.dataset.i], 'pick'); };
+    const sv = $('#seen'); if (sv) sv.onclick = e => { const b = e.target.closest('button'); if (b) { st.track('pick', seen[+b.dataset.i]); card(seen[+b.dataset.i], 'pick'); } };
     $('#done').onclick = () => {
       const before = rewards.gotIds(rewards.badges(st.getLog(), A, st));
+      st.track('done', a);
       const e = st.addLog(a), now = rewards.badges(st.getLog(), A, st), fresh = now.filter(b => b.got && !before.has(b.id));
       draw(); $('#done').textContent = '기록했어요'; $('#done').disabled = true; openDone(a, e, fresh);
     };
   }
 
   function fallback(r) {
-    const alt = rec.relax(A, S);
+    const alt = rec.relax(A, S); st.track('none', null, { c: cond(), r: alt ? alt.name : '' });
     if (!alt) { r.innerHTML = '<p class="none">조건에 맞는 게 없어요. "지금 어때요?"에서 하나를 바꿔 보세요.</p>'; return; }
     r.innerHTML = `<p style="margin:0">딱 맞는 조건은 없지만, 이건 어때요?</p><p class="left" style="margin:4px 0 10px">${alt.name} 조건 하나만 풀어서 찾았어요.</p><div class="chips" id="alt">${alt.items.map((a, i) => `<button data-i="${i}">${esc(a.title)}</button>`).join('')}</div>`;
-    $('#alt').onclick = e => { const b = e.target.closest('button'); if (b) { const a = alt.items[+b.dataset.i]; seen.push(a); card(a, 'pick'); } };
+    $('#alt').onclick = e => { const b = e.target.closest('button'); if (b) { const a = alt.items[+b.dataset.i]; seen.push(a); st.track('pick', a, { c: cond(), r: 'alt' }); card(a, 'pick'); } };
   }
 
   function go(re) {
@@ -160,25 +165,33 @@
       if (seen.length && tries >= MAX) { card(seen[seen.length - 1]); return; }
       if (seen.length) tries++;
     }
-    const a = rec.next(A, S, ban, seen, new Set(st.getLog().map(z => z.t)));
+    const a = rec.next(A, S, ban, seen, st.doneSet());
     if (!a) { fallback(r); return; }
-    seen.push(a); shuffleFx(r, () => card(a));
+    seen.push(a); st.track('show', a, { c: cond() }); shuffleFx(r, () => card(a));
   }
 
   // ---- 기록·배지 ----
   let showAll = false;
   function draw() {
-    const log = st.getLog(), m = st.monthLog(), n = new Set(m.map(x => x.t)).size, s = st.streak(), best = st.best();
+    const log = st.getLog(), m = st.monthLog(), n = new Set(m.map(st.key)).size, s = st.streak(), best = st.best();
     const bs = rewards.badges(log, A, st), got = bs.filter(b => b.got).length;
     $('#stats').innerHTML = log.length ? [[`${n}가지`, '📅 이번 달'], [`${s}일`, '🔥 연속 기록'], [`${best}일`, '🏆 최고 연속'], [`${got}개`, '🏅 배지']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')
       : '<p class="count">📝 아직 기록이 없어요. 다녀오면 "다녀왔어요"를 눌러 보세요.</p>';
     const rows = showAll ? log.slice(0, 100) : log.slice(0, 10);
-    $('#list').innerHTML = rows.map(x => `<li><span>${esc(x.t)}${x.m ? `<em>“${esc(x.m)}”</em>` : ''}</span><span>${esc(x.d)}</span></li>`).join('');
+    $('#list').innerHTML = rows.map(x => `<li><span>${esc(x.t)}${x.m ? `<em>“${esc(x.m)}”</em>` : ''}</span><span>${esc(st.show(x.d))}</span></li>`).join('');
     const more = $('#more'); more.hidden = log.length <= 10; more.textContent = showAll ? '접기' : `기록 더 보기 (${log.length}개)`;
     $('#bcnt').textContent = `${bs.length}개 중 ${got}개 모았어요.`;
     $('#blist').innerHTML = bs.map(b => `<div class="badge${b.got ? ' got' : ''}" title="${esc(b.how)}"><i>${b.got ? b.icon : '🔒'}</i><b>${esc(b.name)}</b><span>${esc(b.how)}</span></div>`).join('');
   }
   $('#more').onclick = () => { showAll = !showAll; draw(); };
+  // 설정의 사용 기록 요약: 가족 테스트 때 추천이 얼마나 맞았는지 보는 숫자. 자세한 건 백업 파일(events)에
+  function drawEv() {
+    const el = $('#evsum'); if (!el) return;
+    const ev = st.getEvents(), c = e => ev.filter(x => x.e === e).length, sh = c('show'), dn = c('done');
+    el.textContent = sh ? `지금까지 추천 ${sh}번 · 다른 거 ${c('skip')}번 · 지도·유튜브 ${c('open')}번 · 다녀왔어요 ${dn}번 (추천 ${Math.round(dn / sh * 100)}%를 실제로 했어요). 이 기록은 폰 안에만 있고, 백업 파일에 함께 들어가요.`
+      : '추천을 받으면 여기에 횟수가 쌓여요. 폰 안에만 저장되고, 백업 파일에 함께 들어가요.';
+  }
+  { const tr = st.track; st.track = (...x) => { tr(...x); drawEv(); }; } drawEv();
 
   // ---- 다녀왔어요: 축하 + 새 배지 + 한 줄 소감 → 스탬프 ----
   const QUICK = ['😆 재밌었다', '😌 개운하다', '🔁 또 할래', '😕 생각보다 별로'];
@@ -188,7 +201,7 @@
   function openDone(a, e, fresh) {
     const m = st.monthLog(), s = st.streak();
     $('#donebox').hidden = false; $('#stampbox').hidden = true;
-    $('#donesub').textContent = `이번 달 ${new Set(m.map(z => z.t)).size}가지째${s > 1 ? ` · ${s}일 연속!` : ''}`;
+    $('#donesub').textContent = `이번 달 ${new Set(m.map(st.key)).size}가지째${s > 1 ? ` · ${s}일 연속!` : ''}`;
     $('#newb').innerHTML = fresh.length ? `<div class="newb"><b>새 배지를 받았어요!</b>${fresh.map(b => `<div class="badge got"><i>${b.icon}</i><b>${esc(b.name)}</b><span>${esc(b.how)}</span></div>`).join('')}</div>` : '';
     const inp = $('#memo'); inp.value = '';
     $('#memoq').innerHTML = QUICK.map(q => `<button type="button">${q}</button>`).join('');
@@ -204,9 +217,9 @@
   const dlgMsg = t => { $('#dlgmsg').textContent = t; };
   async function openStamp(a, memo) {
     const m = st.monthLog(), title = a ? a.title : (m[0] ? m[0].t : '이번 달도 뭐 좀 해볼라꼬?');
-    const act = a || A.find(z => z.title === title);
+    const act = a || (m[0] && A.find(z => z.id === m[0].i)) || A.find(z => z.title === title);
     const got = rewards.badges(st.getLog(), A, st).filter(b => b.got).length;
-    const cv = await stamp.render({ title, meta: act ? metaOf(act) : '', memo: a ? memo : (m[0] && m[0].m), monthCount: new Set(m.map(z => z.t)).size, streak: st.streak(), badges: got });
+    const cv = await stamp.render({ title, meta: act ? metaOf(act) : '', memo: a ? memo : (m[0] && m[0].m), monthCount: new Set(m.map(st.key)).size, streak: st.streak(), badges: got });
     $('#donebox').hidden = true; $('#stampbox').hidden = false;
     $('#stampimg').src = cv.toDataURL('image/png');
     dlgMsg('이미지를 길게 눌러 저장하거나, 아래 버튼으로 공유하세요.');
@@ -240,7 +253,7 @@
       catch (e) { msg(`기록 ${st.getLog().length}개 백업 내용을 위 칸에 만들었어요. 전체 선택해서 복사해 두세요.`); }
     };
     $('#bkf').onclick = async () => {
-      const name = `뭐좀해볼라꼬_기록백업_${new Date().toLocaleDateString('ko-KR').replace(/\.\s?/g, '-').replace(/-$/, '')}.json`;
+      const name = `뭐좀해볼라꼬_기록백업_${st.today()}.json`;
       const r = await files.save(name, st.backup());
       msg(r === 'saved' ? '백업 파일을 저장했어요.' : r === 'declined' ? '저장을 취소했어요.' : '여기서는 파일 저장이 안 돼요. "백업 만들기"로 복사해 두세요.');
     };

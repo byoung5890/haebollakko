@@ -39,7 +39,7 @@
   };
   const DATE = /데이트|야경|노을|사진|전시|공방|카페|찻집|산책|영화|맛집|브런치|꽃|드라이브/;
   const WHO_W = { pair: a => (['놀이·체험', '운동', '맛집·카페'].includes(a.category) ? 2 : 1), couple: a => (DATE.test(a.title) || ['맛집·카페', '문화·배움'].includes(a.category) ? 2.5 : 1), parents: a => (['자연·산책', '맛집·카페', '문화·배움'].includes(a.category) ? 2 : 1), toddler: a => (a.kidAge === 'toddler' ? 3 : a.locationType === 'home' || a.category === '아이' ? 2 : 1), kids: a => (a.kidAge === 'toddler' ? 0.3 : a.kidAge === 'school' ? 1.5 : 1) };
-  const weight = (a, S, done) => (AGE_W[S.age] ? AGE_W[S.age](a) : 1) * (WHO_W[S.who] ? WHO_W[S.who](a) : 1) * (S.cost === 'save' && won(a) === 0 ? 3 : 1) * (ENERGY_W[S.energy] ? ENERGY_W[S.energy](a) : 1) * (S.style && STYLE[S.style] && STYLE[S.style](a) ? 3 : 1) * (S.energy === 'high' && (a.category === '운동' || MOOD.active(a)) ? 2 : 1) * (S.fresh === 'new' && done && done.has(a.title) ? 0.15 : 1);
+  const weight = (a, S, done) => (AGE_W[S.age] ? AGE_W[S.age](a) : 1) * (WHO_W[S.who] ? WHO_W[S.who](a) : 1) * (S.cost === 'save' && won(a) === 0 ? 3 : 1) * (ENERGY_W[S.energy] ? ENERGY_W[S.energy](a) : 1) * (S.style && STYLE[S.style] && STYLE[S.style](a) ? 3 : 1) * (S.energy === 'high' && (a.category === '운동' || MOOD.active(a)) ? 2 : 1) * (S.fresh === 'new' && done && (done.has(a.id) || done.has(a.title)) ? 0.15 : 1);
   const pickW = (p, S, done) => { const w = p.map(a => weight(a, S, done)); let r = Math.random() * w.reduce((x, y) => x + y, 0); for (let i = 0; i < p.length; i++) { r -= w[i]; if (r < 0) return p[i]; } return p[p.length - 1]; };
 
   // 조건 하나하나
@@ -83,7 +83,7 @@
   const filter = (acts, S) => acts.filter(a => weatherOk(a, S) && moveOk(a, S) && timeOk(a, S) && costOk(a, S) && whoOk(a, S) && placeOk(a, S) && moodOk(a, S) && energyOk(a, S));
 
   // 다음 추천 하나 고르기: 거절 사유 반영, 이미 본 것 피하기
-  // done: 이미 해 본 활동 이름 Set (새로움 '안 해본 것 위주'에 사용)
+  // done: 이미 해 본 활동 번호·이름 Set (새로움 '안 해본 것 위주'에 사용)
   function next(acts, S, ban, seen, done) {
     const base = filter(acts, S);
     if (!base.length) return null;
